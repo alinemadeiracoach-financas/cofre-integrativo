@@ -89,6 +89,56 @@ export const appRouter = router({
         }
       }),
 
+    // Search e-books with filters
+    search: publicProcedure
+      .input(z.object({
+        query: z.string().optional(),
+        genres: z.array(z.string()).optional(),
+        author: z.string().optional(),
+        minPrice: z.number().optional(),
+        maxPrice: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        const ebooks = await db.getPublishedEbooks();
+        
+        return ebooks.filter((ebook) => {
+          // Filter by query (title or description)
+          if (input.query) {
+            const query = input.query.toLowerCase();
+            const matchesQuery =
+              ebook.title.toLowerCase().includes(query) ||
+              (ebook.description?.toLowerCase().includes(query) ?? false);
+            if (!matchesQuery) return false;
+          }
+
+          // Filter by author
+          if (input.author) {
+            const authorMatch = ebook.author
+              .toLowerCase()
+              .includes(input.author.toLowerCase());
+            if (!authorMatch) return false;
+          }
+
+          // Filter by genres
+          if (input.genres && input.genres.length > 0) {
+            const genreMatch = input.genres.some(
+              (genre) => ebook.category?.toLowerCase() === genre.toLowerCase()
+            );
+            if (!genreMatch) return false;
+          }
+
+          // Filter by price range
+          if (input.minPrice !== undefined && ebook.price < input.minPrice) {
+            return false;
+          }
+          if (input.maxPrice !== undefined && ebook.price > input.maxPrice) {
+            return false;
+          }
+
+          return true;
+        });
+      }),
+
     // Delete e-book (protected, only author)
     delete: protectedProcedure
       .input(z.object({ id: z.number() }))

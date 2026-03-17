@@ -48,14 +48,22 @@ export default function StoreScreen() {
           </View>
 
           {/* Search Bar */}
-          <View className="bg-surface rounded-lg border border-border px-4 py-3 flex-row items-center">
-            <TextInput
-              placeholder="Buscar por título ou autor..."
-              placeholderTextColor={colors.muted}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              className="flex-1 text-foreground"
-            />
+          <View className="gap-2">
+            <View className="bg-surface rounded-lg border border-border px-4 py-3 flex-row items-center">
+              <TextInput
+                placeholder="Buscar por título ou autor..."
+                placeholderTextColor={colors.muted}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                className="flex-1 text-foreground"
+              />
+            </View>
+            <TouchableOpacity
+              className="bg-primary rounded-lg p-3 items-center"
+              onPress={() => router.push("/search/advanced")}
+            >
+              <Text className="text-background font-semibold">🔍 Busca Avançada</Text>
+            </TouchableOpacity>
           </View>
 
           {/* E-books List */}

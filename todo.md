@@ -165,3 +165,14 @@
 - [x] Alertas de novas vendas
 - [x] Alertas de pagamentos recebidos
 - [x] Gerenciar preferências de notificações
+
+
+## Fase 13: Busca Avançada (Em Progresso)
+- [x] Criar API de busca com filtros
+- [x] Implementar filtro por gênero/categoria
+- [x] Implementar filtro por autor
+- [x] Implementar filtro por faixa de preço
+- [x] Criar tela de busca avançada
+- [x] Integrar com a loja
+- [ ] Adicionar histórico de buscas
+- [x] Implementar busca em tempo real
