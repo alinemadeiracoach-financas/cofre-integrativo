@@ -1,6 +1,6 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress } from "../drizzle/schema";
+import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress, favorites, readingLists, readingListItems } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -290,4 +290,126 @@ export async function updateReadingProgress(userId: number, ebookId: number, dat
       ...data,
     });
   }
+}
+
+
+// Favorites functions
+export async function toggleFavorite(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db.select().from(favorites).where(
+    and(eq(favorites.userId, userId), eq(favorites.ebookId, ebookId))
+  ).limit(1);
+  
+  if (existing.length > 0) {
+    await db.delete(favorites).where(
+      and(eq(favorites.userId, userId), eq(favorites.ebookId, ebookId))
+    );
+    return false; // removed from favorites
+  } else {
+    await db.insert(favorites).values({ userId, ebookId });
+    return true; // added to favorites
+  }
+}
+
+export async function isFavorite(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const result = await db.select().from(favorites).where(
+    and(eq(favorites.userId, userId), eq(favorites.ebookId, ebookId))
+  ).limit(1);
+  
+  return result.length > 0;
+}
+
+export async function getUserFavorites(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(favorites).where(eq(favorites.userId, userId));
+}
+
+// Reading Lists functions
+export async function createReadingList(userId: number, name: string, description?: string, color?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(readingLists).values({
+    userId,
+    name,
+    description,
+    color,
+  });
+  return (result as any).insertId;
+}
+
+export async function getUserReadingLists(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(readingLists).where(eq(readingLists.userId, userId));
+}
+
+export async function updateReadingList(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(readingLists).set(data).where(eq(readingLists.id, id));
+}
+
+export async function deleteReadingList(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Delete all items in the list first
+  await db.delete(readingListItems).where(eq(readingListItems.listId, id));
+  // Then delete the list
+  await db.delete(readingLists).where(eq(readingLists.id, id));
+}
+
+// Reading List Items functions
+export async function addToReadingList(listId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if already in list
+  const existing = await db.select().from(readingListItems).where(
+    and(eq(readingListItems.listId, listId), eq(readingListItems.ebookId, ebookId))
+  ).limit(1);
+  
+  if (existing.length > 0) {
+    return; // Already in list
+  }
+  
+  // Get the highest position
+  const lastItem = await db.select().from(readingListItems)
+    .where(eq(readingListItems.listId, listId))
+    .orderBy(desc(readingListItems.position))
+    .limit(1);
+  
+  const position = lastItem.length > 0 ? (lastItem[0].position || 0) + 1 : 0;
+  
+  await db.insert(readingListItems).values({
+    listId,
+    ebookId,
+    position,
+  });
+}
+
+export async function removeFromReadingList(listId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(readingListItems).where(
+    and(eq(readingListItems.listId, listId), eq(readingListItems.ebookId, ebookId))
+  );
+}
+
+export async function getReadingListItems(listId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(readingListItems).where(eq(readingListItems.listId, listId));
 }

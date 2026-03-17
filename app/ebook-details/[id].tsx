@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { useState, useEffect } from "react";
 
 export default function EbookDetailsScreen() {
   const router = useRouter();
@@ -21,6 +22,31 @@ export default function EbookDetailsScreen() {
     { ebookId },
     { enabled: isAuthenticated }
   );
+
+  const [isFav, setIsFav] = useState(false);
+
+  const isFavoriteQuery = trpc.favorites.isFavorite.useQuery(
+    { ebookId },
+    { enabled: isAuthenticated }
+  );
+  const toggleFavoriteMutation = trpc.favorites.toggle.useMutation();
+
+  useEffect(() => {
+    if (isFavoriteQuery.data !== undefined) {
+      setIsFav(isFavoriteQuery.data);
+    }
+  }, [isFavoriteQuery.data]);
+
+  const handleToggleFavorite = async () => {
+    try {
+      const result = await toggleFavoriteMutation.mutateAsync({
+        ebookId,
+      });
+      setIsFav(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -140,8 +166,11 @@ export default function EbookDetailsScreen() {
                 >
                   <Text className="text-white font-semibold text-base">Comprar Agora</Text>
                 </TouchableOpacity>
-                <TouchableOpacity className="border border-primary py-3 rounded-lg items-center">
-                  <Text className="text-primary font-semibold text-base">Adicionar à Wishlist</Text>
+                <TouchableOpacity
+                  className="border border-primary py-3 rounded-lg items-center"
+                  onPress={handleToggleFavorite}
+                >
+                  <Text className="text-2xl">{isFav ? "❤️" : "🤍"}</Text>
                 </TouchableOpacity>
               </>
             )}

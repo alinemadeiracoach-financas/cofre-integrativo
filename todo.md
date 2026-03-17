@@ -114,3 +114,15 @@
 - [ ] Realizar testes completos
 - [ ] Gerar builds (APK/IPA)
 - [ ] Publicar nas lojas
+
+
+## Fase 8: Favoritos e Listas de Leitura (Em Progresso)
+- [x] Adicionar tabelas de favoritos e listas ao banco de dados
+- [x] Criar API para gerenciar favoritos
+- [x] Criar API para gerenciar listas de leitura
+- [x] Adicionar botão de favorito no detalhe do e-book
+- [x] Criar tela de listas de leitura
+- [x] Implementar interface para criar/editar listas
+- [x] Adicionar e-books às listas
+- [ ] Exibir favoritos na home screen
+- [x] Sincronizar com servidor

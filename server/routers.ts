@@ -303,6 +303,88 @@ export const appRouter = router({
         return db.updateReadingProgress(ctx.user.id, ebookId, progressData);
       }),
   }),
+
+  // Favorites routes
+  favorites: router({
+    // Toggle favorite
+    toggle: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .mutation(({ ctx, input }) =>
+        db.toggleFavorite(ctx.user.id, input.ebookId)
+      ),
+
+    // Check if favorite
+    isFavorite: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ ctx, input }) =>
+        db.isFavorite(ctx.user.id, input.ebookId)
+      ),
+
+    // Get user favorites
+    list: protectedProcedure.query(({ ctx }) =>
+      db.getUserFavorites(ctx.user.id)
+    ),
+  }),
+
+  // Reading Lists routes
+  readingLists: router({
+    // Create reading list
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string().min(1).max(255),
+        description: z.string().optional(),
+        color: z.string().regex(/^#[0-9A-F]{6}$/i).optional(),
+      }))
+      .mutation(({ ctx, input }) =>
+        db.createReadingList(ctx.user.id, input.name, input.description, input.color)
+      ),
+
+    // Get user reading lists
+    list: protectedProcedure.query(({ ctx }) =>
+      db.getUserReadingLists(ctx.user.id)
+    ),
+
+    // Update reading list
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().min(1).max(255).optional(),
+        description: z.string().optional(),
+        color: z.string().regex(/^#[0-9A-F]{6}$/i).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { id, ...updateData } = input;
+        await db.updateReadingList(id, updateData);
+      }),
+
+    // Delete reading list
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) =>
+        db.deleteReadingList(input.id)
+      ),
+
+    // Add e-book to reading list
+    addItem: protectedProcedure
+      .input(z.object({ listId: z.number(), ebookId: z.number() }))
+      .mutation(({ input }) =>
+        db.addToReadingList(input.listId, input.ebookId)
+      ),
+
+    // Remove e-book from reading list
+    removeItem: protectedProcedure
+      .input(z.object({ listId: z.number(), ebookId: z.number() }))
+      .mutation(({ input }) =>
+        db.removeFromReadingList(input.listId, input.ebookId)
+      ),
+
+    // Get reading list items
+    getItems: protectedProcedure
+      .input(z.object({ listId: z.number() }))
+      .query(({ input }) =>
+        db.getReadingListItems(input.listId)
+      ),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

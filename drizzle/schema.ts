@@ -137,3 +137,47 @@ export const readingProgress = mysqlTable("readingProgress", {
 
 export type ReadingProgress = typeof readingProgress.$inferSelect;
 export type InsertReadingProgress = typeof readingProgress.$inferInsert;
+
+
+/**
+ * Favorites table - stores user's favorite e-books
+ */
+export const favorites = mysqlTable("favorites", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Favorite = typeof favorites.$inferSelect;
+export type InsertFavorite = typeof favorites.$inferInsert;
+
+/**
+ * Reading Lists table - stores user's custom reading lists
+ */
+export const readingLists = mysqlTable("readingLists", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  color: varchar("color", { length: 7 }).default("#0a7ea4").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ReadingList = typeof readingLists.$inferSelect;
+export type InsertReadingList = typeof readingLists.$inferInsert;
+
+/**
+ * Reading List Items table - stores e-books in reading lists
+ */
+export const readingListItems = mysqlTable("readingListItems", {
+  id: int("id").autoincrement().primaryKey(),
+  listId: int("listId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  position: int("position").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ReadingListItem = typeof readingListItems.$inferSelect;
+export type InsertReadingListItem = typeof readingListItems.$inferInsert;
