@@ -67,3 +67,15 @@
 - [ ] Testar em iOS e Android
 - [ ] Otimizar performance
 - [ ] Testes de acessibilidade
+
+
+## Fase 2: Painel Administrativo (Em Progresso)
+- [x] Criar tela de login para administrador
+- [x] Criar dashboard com estatísticas (e-books, vendas, usuários)
+- [x] Implementar upload de arquivos (PDF/EPUB)
+- [x] Criar formulário de e-book (título, autor, descrição, preço, categoria)
+- [x] Implementar listagem e gerenciamento de e-books
+- [x] Adicionar funcionalidade de editar e-book
+- [x] Adicionar funcionalidade de deletar e-book
+- [ ] Criar interface para gerenciar atividades/questões
+- [ ] Implementar sistema de relatórios de vendas
