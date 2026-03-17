@@ -105,9 +105,9 @@ export default function ProfileScreen() {
             
             <TouchableOpacity
               className="bg-surface rounded-lg p-4 border border-border flex-row items-center justify-between"
-              onPress={() => router.push("/purchases/history")}
+              onPress={() => router.push("/purchases/orders")}
             >
-              <Text className="text-base text-foreground">Histórico de Compras</Text>
+              <Text className="text-base text-foreground">Meus Pedidos</Text>
               <Text className="text-xl text-muted">›</Text>
             </TouchableOpacity>
           </View>

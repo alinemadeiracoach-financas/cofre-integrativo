@@ -143,3 +143,14 @@
 - [x] Adicionar funcionalidade de compartilhamento social
 - [x] Integrar com redes sociais (WhatsApp, Facebook, Twitter, Email)
 - [x] Criar links de compartilhamento personalizados
+
+
+## Fase 11: Webhooks e Página de Pedidos (Em Progresso)
+- [x] Implementar webhook para PagSeguro
+- [x] Implementar webhook para Mercado Pago
+- [x] Criar tela "Meus Pedidos"
+- [x] Exibir histórico de compras
+- [x] Mostrar status de pagamento
+- [ ] Atualizar status em tempo real (via webhooks)
+- [ ] Adicionar filtros de pedidos
+- [ ] Implementar notificações de pagamento
