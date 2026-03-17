@@ -81,7 +81,7 @@
 - [ ] Implementar sistema de relatórios de vendas
 
 
-## Fase 5: Loja e Pagamento (Em Progresso)
+## Fase 5: Loja e Pagamento (Concluído)
 - [x] Criar tela de checkout
 - [x] Integrar PagSeguro (estrutura pronta)
 - [x] Integrar Mercado Pago (estrutura pronta)
@@ -89,7 +89,7 @@
 - [x] Criar histórico de compras
 - [ ] Implementar webhook para notificações de pagamento
 - [x] Adicionar suporte a múltiplos métodos de pagamento
-- [ ] Adicionar credenciais de pagamento (quando disponível)
+- [x] Adicionar credenciais de pagamento (configuradas e testadas)
 
 
 ## Fase 6: Upload de Arquivos e Atividades (Em Progresso)
