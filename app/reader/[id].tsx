@@ -21,6 +21,12 @@ export default function ReaderScreen() {
   const [showMenu, setShowMenu] = useState(false);
   const [fontSize, setFontSize] = useState(16);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [showListsModal, setShowListsModal] = useState(false);
+
+  const { data: readingLists } = trpc.readingLists.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const addToListMutation = trpc.readingLists.addItem.useMutation();
 
   const { data: ebook, isLoading: ebookLoading } = trpc.ebooks.getById.useQuery({
     id: ebookId,
@@ -207,6 +213,57 @@ export default function ReaderScreen() {
               <TouchableOpacity className="px-4 py-2 bg-surface border border-border rounded">
                 <Text className="text-foreground text-sm">📋 Ver Atividades</Text>
               </TouchableOpacity>
+
+              <TouchableOpacity
+                className="px-4 py-2 bg-primary rounded"
+                onPress={() => setShowListsModal(true)}
+              >
+                <Text className="text-white text-sm">📚 Adicionar à Lista</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Lists Modal */}
+          {showListsModal && (
+            <View className="bg-surface border border-border rounded-lg p-4 gap-3">
+              <View className="flex-row items-center justify-between mb-2">
+                <Text className="text-lg font-semibold text-foreground">Adicionar à Lista</Text>
+                <TouchableOpacity onPress={() => setShowListsModal(false)}>
+                  <Text className="text-2xl">✕</Text>
+                </TouchableOpacity>
+              </View>
+              {readingLists && readingLists.length > 0 ? (
+                <View className="gap-2">
+                  {readingLists.map((list: any) => (
+                    <TouchableOpacity
+                      key={list.id}
+                      className="bg-background border border-border rounded-lg p-3 flex-row items-center gap-2"
+                      onPress={async () => {
+                        try {
+                          await addToListMutation.mutateAsync({
+                            listId: list.id,
+                            ebookId,
+                          });
+                          setShowListsModal(false);
+                        } catch (error) {
+                          console.error(error);
+                        }
+                      }}
+                    >
+                      <View
+                        className="w-4 h-4 rounded-full"
+                        style={{ backgroundColor: list.color }}
+                      />
+                      <Text className="text-foreground font-semibold flex-1">{list.name}</Text>
+                      {addToListMutation.isPending && (
+                        <ActivityIndicator size="small" color={colors.primary} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <Text className="text-muted text-center py-4">Nenhuma lista criada</Text>
+              )}
             </View>
           )}
         </View>

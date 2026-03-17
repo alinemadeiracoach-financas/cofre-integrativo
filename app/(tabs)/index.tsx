@@ -14,6 +14,19 @@ export default function HomeScreen() {
     { enabled: isAuthenticated }
   );
 
+  const { data: favorites, isLoading: favoritesLoading } = trpc.favorites.list.useQuery(
+    undefined,
+    { enabled: isAuthenticated }
+  );
+
+  const { data: allEbooks } = trpc.ebooks.list.useQuery(undefined, {
+    enabled: isAuthenticated && (favorites?.length || 0) > 0,
+  });
+
+  const favoriteEbooks = allEbooks?.filter((ebook: any) =>
+    favorites?.some((fav: any) => fav.ebookId === ebook.id)
+  ) || [];
+
   if (authLoading) {
     return (
       <ScreenContainer className="flex items-center justify-center">
@@ -54,6 +67,32 @@ export default function HomeScreen() {
             </Text>
             <Text className="text-base text-muted">Sua biblioteca de e-books</Text>
           </View>
+
+          {/* Favorites Section */}
+          {favoriteEbooks.length > 0 && (
+            <View className="gap-3">
+              <Text className="text-xl font-semibold text-foreground">Favoritos</Text>
+              <FlatList
+                data={favoriteEbooks}
+                keyExtractor={(item) => item.id.toString()}
+                horizontal
+                scrollEnabled={true}
+                showsHorizontalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    className="bg-surface rounded-lg p-3 mr-3 border border-border w-32"
+                    onPress={() => router.push(`/ebook-details/${item.id}`)}
+                  >
+                    <View className="w-full h-20 bg-primary rounded-lg items-center justify-center mb-2">
+                      <Text className="text-3xl">📖</Text>
+                    </View>
+                    <Text className="text-sm font-semibold text-foreground truncate">{item.title}</Text>
+                    <Text className="text-xs text-muted truncate">{item.author}</Text>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          )}
 
           {/* My E-books Section */}
           <View className="gap-3">

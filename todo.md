@@ -126,3 +126,9 @@
 - [x] Adicionar e-books às listas
 - [ ] Exibir favoritos na home screen
 - [x] Sincronizar com servidor
+
+
+## Fase 9: Melhorias de UX (Em Progresso)
+- [x] Exibir seção de favoritos na home screen
+- [x] Integrar gerenciador de listas no leitor
+- [x] Permitir adicionar e-books às listas do leitor
