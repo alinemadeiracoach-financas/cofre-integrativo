@@ -154,3 +154,14 @@
 - [ ] Atualizar status em tempo real (via webhooks)
 - [ ] Adicionar filtros de pedidos
 - [ ] Implementar notificações de pagamento
+
+
+## Fase 12: Notificações Push (Em Progresso)
+- [x] Configurar Expo Notifications
+- [x] Implementar notificações para novos e-books
+- [x] Implementar notificações de confirmação de pagamento
+- [x] Criar sistema de carrinho abandonado (estrutura pronta)
+- [x] Implementar notificações para administrador
+- [x] Alertas de novas vendas
+- [x] Alertas de pagamentos recebidos
+- [x] Gerenciar preferências de notificações
