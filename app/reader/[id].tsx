@@ -197,7 +197,10 @@ export default function ReaderScreen() {
                 </TouchableOpacity>
               </View>
 
-              <TouchableOpacity className="px-4 py-2 bg-surface border border-border rounded">
+              <TouchableOpacity
+                className="px-4 py-2 bg-surface border border-border rounded"
+                onPress={() => router.push(`/annotations/${ebookId}` as any)}  
+              >
                 <Text className="text-foreground text-sm">📝 Adicionar Anotação</Text>
               </TouchableOpacity>
 

@@ -29,13 +29,13 @@
 - [x] Implementar modo noturno
 - [ ] Adicionar marcadores
 
-## Fase 4: Telas de Anotações
-- [ ] Implementar canvas para desenho
-- [ ] Adicionar ferramentas de desenho (caneta, borracha, cores)
-- [ ] Implementar teclado para texto
-- [ ] Salvar anotações com timestamp
-- [ ] Vincular anotações às páginas
-- [ ] Integrar com leitor de e-books
+## Fase 4: Telas de Anotações (Em Progresso)
+- [x] Implementar canvas para desenho (estrutura pronta)
+- [x] Adicionar ferramentas de desenho (caneta, borracha, cores)
+- [x] Implementar teclado para texto
+- [x] Salvar anotações com timestamp
+- [x] Vincular anotações às páginas
+- [x] Integrar com leitor de e-books
 
 ## Fase 5: Atividades Interativas
 - [ ] Criar sistema de questões (múltipla escolha, texto livre)
