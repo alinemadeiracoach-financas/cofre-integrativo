@@ -176,3 +176,14 @@
 - [x] Integrar com a loja
 - [ ] Adicionar histórico de buscas
 - [x] Implementar busca em tempo real
+
+
+## Fase 14: Painel Administrativo Web (Em Progresso)
+- [x] Criar estrutura de projeto web (React + Vite)
+- [x] Implementar autenticação de admin
+- [x] Criar dashboard com estatísticas
+- [ ] Gerenciamento de e-books (interface completa)
+- [ ] Gerenciamento de usuários (interface completa)
+- [ ] Relatório de vendas e receita (interface completa)
+- [ ] Gerenciamento de atividades (interface completa)
+- [ ] Configurações da plataforma
