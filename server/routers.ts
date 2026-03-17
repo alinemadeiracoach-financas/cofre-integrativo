@@ -385,6 +385,83 @@ export const appRouter = router({
         db.getReadingListItems(input.listId)
       ),
   }),
+
+  // Reviews routes
+  reviews: router({
+    // Get reviews for an e-book
+    getByEbook: publicProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ input }) => db.getEbookReviews(input.ebookId)),
+
+    // Get user's review for an e-book
+    getUserReview: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ input, ctx }) =>
+        db.getUserReview(ctx.user.id, input.ebookId)
+      ),
+
+    // Get average rating for an e-book
+    getAverageRating: publicProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ input }) => db.getEbookAverageRating(input.ebookId)),
+
+    // Create or update review
+    createOrUpdate: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        rating: z.number().int().min(1).max(5),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const existing = await db.getUserReview(ctx.user.id, input.ebookId);
+        if (existing) {
+          await db.updateReview(existing.id, input.rating, input.comment);
+          return existing;
+        }
+        const id = await db.createReview(ctx.user.id, input.ebookId, input.rating, input.comment);
+        return { id, ...input, userId: ctx.user.id, createdAt: new Date(), updatedAt: new Date() };
+      }),
+  }),
+
+  // Downloaded E-books routes
+  downloads: router({
+    // Get user's downloaded e-books
+    list: protectedProcedure.query(({ ctx }) =>
+      db.getUserDownloadedEbooks(ctx.user.id)
+    ),
+
+    // Check if e-book is downloaded
+    isDownloaded: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ input, ctx }) =>
+        db.isEbookDownloaded(ctx.user.id, input.ebookId)
+      ),
+
+    // Add downloaded e-book
+    add: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        localPath: z.string(),
+        fileSize: z.number(),
+      }))
+      .mutation(({ input, ctx }) =>
+        db.addDownloadedEbook(ctx.user.id, input.ebookId, input.localPath, input.fileSize)
+      ),
+
+    // Remove downloaded e-book
+    remove: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .mutation(({ input, ctx }) =>
+        db.removeDownloadedEbook(ctx.user.id, input.ebookId)
+      ),
+
+    // Update access time
+    updateAccessTime: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .mutation(({ input, ctx }) =>
+        db.updateDownloadAccessTime(ctx.user.id, input.ebookId)
+      ),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

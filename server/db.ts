@@ -1,6 +1,6 @@
 import { eq, and, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress, favorites, readingLists, readingListItems } from "../drizzle/schema";
+import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress, favorites, readingLists, readingListItems, reviews, downloadedEbooks } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -412,4 +412,105 @@ export async function getReadingListItems(listId: number) {
   if (!db) return [];
   
   return db.select().from(readingListItems).where(eq(readingListItems.listId, listId));
+}
+
+
+// Reviews functions
+export async function createReview(userId: number, ebookId: number, rating: number, comment?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(reviews).values({
+    userId,
+    ebookId,
+    rating,
+    comment,
+  });
+  return (result as any).insertId;
+}
+
+export async function getEbookReviews(ebookId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(reviews).where(eq(reviews.ebookId, ebookId)).orderBy(desc(reviews.createdAt));
+}
+
+export async function getUserReview(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(reviews).where(
+    and(eq(reviews.userId, userId), eq(reviews.ebookId, ebookId))
+  ).limit(1);
+  
+  return result[0] || null;
+}
+
+export async function updateReview(id: number, rating: number, comment?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(reviews).set({ rating, comment }).where(eq(reviews.id, id));
+}
+
+export async function getEbookAverageRating(ebookId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const result = await db.select().from(reviews).where(eq(reviews.ebookId, ebookId));
+  if (result.length === 0) return 0;
+  
+  const sum = result.reduce((acc, r) => acc + r.rating, 0);
+  return Math.round((sum / result.length) * 10) / 10;
+}
+
+// Downloaded E-books functions
+export async function addDownloadedEbook(userId: number, ebookId: number, localPath: string, fileSize: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(downloadedEbooks).values({
+    userId,
+    ebookId,
+    localPath,
+    fileSize,
+  });
+  return (result as any).insertId;
+}
+
+export async function getUserDownloadedEbooks(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(downloadedEbooks).where(eq(downloadedEbooks.userId, userId));
+}
+
+export async function isEbookDownloaded(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const result = await db.select().from(downloadedEbooks).where(
+    and(eq(downloadedEbooks.userId, userId), eq(downloadedEbooks.ebookId, ebookId))
+  ).limit(1);
+  
+  return result.length > 0;
+}
+
+export async function removeDownloadedEbook(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(downloadedEbooks).where(
+    and(eq(downloadedEbooks.userId, userId), eq(downloadedEbooks.ebookId, ebookId))
+  );
+}
+
+export async function updateDownloadAccessTime(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(downloadedEbooks).set({ lastAccessedAt: new Date() }).where(
+    and(eq(downloadedEbooks.userId, userId), eq(downloadedEbooks.ebookId, ebookId))
+  );
 }

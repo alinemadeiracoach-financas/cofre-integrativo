@@ -181,3 +181,34 @@ export const readingListItems = mysqlTable("readingListItems", {
 
 export type ReadingListItem = typeof readingListItems.$inferSelect;
 export type InsertReadingListItem = typeof readingListItems.$inferInsert;
+
+
+/**
+ * Reviews table - stores user reviews and ratings for e-books
+ */
+export const reviews = mysqlTable("reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  rating: int("rating").notNull(), // 1-5 stars
+  comment: text("comment"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = typeof reviews.$inferInsert;
+
+/**
+ * Downloaded E-books table - tracks e-books downloaded for offline reading
+ */
+export const downloadedEbooks = mysqlTable("downloadedEbooks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  localPath: text("localPath").notNull(),
+  fileSize: int("fileSize").notNull(),
+  downloadedAt: timestamp("downloadedAt").defaultNow().notNull(),
+  lastAccessedAt: timestamp("lastAccessedAt").defaultNow().notNull(),
+});
+export type DownloadedEbook = typeof downloadedEbooks.$inferSelect;
+export type InsertDownloadedEbook = typeof downloadedEbooks.$inferInsert;

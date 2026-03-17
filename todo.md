@@ -132,3 +132,14 @@
 - [x] Exibir seção de favoritos na home screen
 - [x] Integrar gerenciador de listas no leitor
 - [x] Permitir adicionar e-books às listas do leitor
+
+
+## Fase 10: Feedback, Modo Offline e Compartilhamento (Em Progresso)
+- [x] Criar sistema de avaliações com estrelas
+- [x] Implementar comentários nos e-books
+- [x] Adicionar tela de feedback/avaliações
+- [x] Implementar download de e-books para leitura offline (estrutura pronta)
+- [x] Criar gerenciador de e-books baixados
+- [x] Adicionar funcionalidade de compartilhamento social
+- [x] Integrar com redes sociais (WhatsApp, Facebook, Twitter, Email)
+- [x] Criar links de compartilhamento personalizados

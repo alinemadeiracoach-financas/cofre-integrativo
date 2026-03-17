@@ -174,6 +174,22 @@ export default function EbookDetailsScreen() {
                 </TouchableOpacity>
               </>
             )}
+
+            {/* Action Buttons */}
+            <View className="flex-row gap-2 mt-4">
+              <TouchableOpacity
+                className="flex-1 bg-surface border border-border py-3 rounded-lg items-center"
+                onPress={() => router.push(`/reviews/${ebook.id}`)}
+              >
+                <Text className="text-foreground font-semibold">⭐ Avaliar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="flex-1 bg-surface border border-border py-3 rounded-lg items-center"
+                onPress={() => router.push(`/share/${ebook.id}`)}
+              >
+                <Text className="text-foreground font-semibold">📤 Compartilhar</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Reviews Section */}
