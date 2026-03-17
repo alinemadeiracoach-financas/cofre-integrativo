@@ -4,6 +4,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { generatePresignedUrl } from "./services/s3-upload.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -71,6 +72,21 @@ export const appRouter = router({
         }
         const { id, ...updateData } = input;
         await db.updateEbook(id, updateData);
+      }),
+
+    // Generate presigned URL for file upload
+    generateUploadUrl: protectedProcedure
+      .input(z.object({
+        fileName: z.string().min(1),
+        fileType: z.enum(["pdf", "epub"]),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const url = await generatePresignedUrl(input.fileName);
+          return { url };
+        } catch (error) {
+          throw new Error(`Failed to generate upload URL: ${error instanceof Error ? error.message : "Unknown error"}`);
+        }
       }),
 
     // Delete e-book (protected, only author)

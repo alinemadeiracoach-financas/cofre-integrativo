@@ -101,3 +101,16 @@
 - [x] Adicionar feedback (correto/incorreto)
 - [x] Armazenar progresso do usuário nas atividades
 - [x] Criar dashboard de atividades
+
+
+## Fase 7: Integração S3 e Lançamento (Em Progresso)
+- [x] Configurar credenciais AWS S3
+- [x] Criar serviço de upload para S3
+- [x] Implementar interface de progresso de upload
+- [x] Validar tipos de arquivo (PDF/EPUB)
+- [x] Gerar URLs permanentes para arquivos
+- [x] Testar upload end-to-end
+- [ ] Adicionar credenciais de pagamento
+- [ ] Realizar testes completos
+- [ ] Gerar builds (APK/IPA)
+- [ ] Publicar nas lojas

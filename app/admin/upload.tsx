@@ -28,8 +28,10 @@ export default function AdminUploadScreen() {
   const [pages, setPages] = useState("");
   const [selectedFile, setSelectedFile] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const createEbookMutation = trpc.ebooks.create.useMutation();
+  const generateUploadUrlMutation = trpc.ebooks.generateUploadUrl.useMutation();
 
   const handleSelectFile = async () => {
     try {
@@ -52,12 +54,38 @@ export default function AdminUploadScreen() {
     }
 
     setIsUploading(true);
+    setUploadProgress(0);
     try {
-      // In a real app, you would upload the file to S3 first
-      // For now, we'll use a placeholder URL
-      const fileUrl = selectedFile.uri;
       const fileType = selectedFile.name.endsWith(".pdf") ? "pdf" : "epub";
 
+      // Step 1: Generate presigned URL from backend
+      setUploadProgress(20);
+      const { url: presignedUrl } = await generateUploadUrlMutation.mutateAsync({
+        fileName: selectedFile.name,
+        fileType,
+      });
+
+      // Step 2: Upload file to S3 using presigned URL
+      setUploadProgress(40);
+      const fileContent = await fetch(selectedFile.uri).then((r) => r.blob());
+      const uploadResponse = await fetch(presignedUrl, {
+        method: "PUT",
+        body: fileContent,
+        headers: {
+          "Content-Type": fileType === "pdf" ? "application/pdf" : "application/epub+zip",
+        },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("Falha ao fazer upload do arquivo para S3");
+      }
+
+      // Step 3: Extract the file URL from presigned URL (remove query params)
+      setUploadProgress(60);
+      const fileUrl = presignedUrl.split("?")[0];
+
+      // Step 4: Create e-book record in database
+      setUploadProgress(80);
       await createEbookMutation.mutateAsync({
         title,
         author,
@@ -70,13 +98,18 @@ export default function AdminUploadScreen() {
         language: "pt-BR",
       });
 
-      Alert.alert("Sucesso", "E-book criado com sucesso!");
+      setUploadProgress(100);
+      Alert.alert("Sucesso", "E-book criado e enviado para S3 com sucesso!");
       router.back();
     } catch (error) {
-      Alert.alert("Erro", "Falha ao criar e-book");
+      Alert.alert(
+        "Erro",
+        `Falha ao criar e-book: ${error instanceof Error ? error.message : "Erro desconhecido"}`
+      );
       console.error(error);
     } finally {
       setIsUploading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -208,6 +241,7 @@ export default function AdminUploadScreen() {
               <TouchableOpacity
                 className="bg-surface border-2 border-dashed border-border rounded-lg px-4 py-6 items-center"
                 onPress={handleSelectFile}
+                disabled={isUploading}
               >
                 {selectedFile ? (
                   <View className="items-center gap-2">
@@ -230,6 +264,22 @@ export default function AdminUploadScreen() {
             </View>
           </View>
 
+          {/* Upload Progress */}
+          {isUploading && uploadProgress > 0 && (
+            <View className="gap-2">
+              <View className="flex-row justify-between items-center">
+                <Text className="text-sm font-semibold text-foreground">Enviando arquivo...</Text>
+                <Text className="text-sm font-semibold text-primary">{uploadProgress}%</Text>
+              </View>
+              <View className="h-2 bg-surface rounded-full overflow-hidden border border-border">
+                <View
+                  className="h-full bg-primary"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </View>
+            </View>
+          )}
+
           {/* Submit Button */}
           <TouchableOpacity
             className={`py-4 rounded-lg items-center ${
@@ -251,8 +301,8 @@ export default function AdminUploadScreen() {
               ℹ️ Informações Importantes
             </Text>
             <Text className="text-xs text-muted">
-              • Todos os campos marcados com * são obrigatórios{"\n"}• O arquivo será armazenado
-              de forma segura{"\n"}• Você poderá editar os detalhes depois
+              • Todos os campos marcados com * são obrigatórios{"\n"}• O arquivo será enviado para
+              S3 de forma segura{"\n"}• Você poderá editar os detalhes depois
             </Text>
           </View>
         </View>
