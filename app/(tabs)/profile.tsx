@@ -99,6 +99,19 @@ export default function ProfileScreen() {
             </View>
           </View>
 
+          {/* Account Section */}
+          <View className="gap-3">
+            <Text className="text-lg font-semibold text-foreground">Minha Conta</Text>
+            
+            <TouchableOpacity
+              className="bg-surface rounded-lg p-4 border border-border flex-row items-center justify-between"
+              onPress={() => router.push("/purchases/history")}
+            >
+              <Text className="text-base text-foreground">Histórico de Compras</Text>
+              <Text className="text-xl text-muted">›</Text>
+            </TouchableOpacity>
+          </View>
+
           {/* Settings Section */}
           <View className="gap-3">
             <Text className="text-lg font-semibold text-foreground">Configurações</Text>

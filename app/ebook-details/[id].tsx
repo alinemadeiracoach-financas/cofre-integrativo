@@ -134,7 +134,10 @@ export default function EbookDetailsScreen() {
               </TouchableOpacity>
             ) : (
               <>
-                <TouchableOpacity className="bg-primary py-4 rounded-lg items-center">
+                <TouchableOpacity
+                  className="bg-primary py-4 rounded-lg items-center"
+                  onPress={() => router.push(`/checkout/${ebook.id}`)}
+                >
                   <Text className="text-white font-semibold text-base">Comprar Agora</Text>
                 </TouchableOpacity>
                 <TouchableOpacity className="border border-primary py-3 rounded-lg items-center">

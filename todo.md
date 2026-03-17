@@ -79,3 +79,14 @@
 - [x] Adicionar funcionalidade de deletar e-book
 - [ ] Criar interface para gerenciar atividades/questões
 - [ ] Implementar sistema de relatórios de vendas
+
+
+## Fase 5: Loja e Pagamento (Em Progresso)
+- [x] Criar tela de checkout
+- [x] Integrar PagSeguro (estrutura pronta)
+- [x] Integrar Mercado Pago (estrutura pronta)
+- [x] Implementar confirmação de pagamento
+- [x] Criar histórico de compras
+- [ ] Implementar webhook para notificações de pagamento
+- [x] Adicionar suporte a múltiplos métodos de pagamento
+- [ ] Adicionar credenciais de pagamento (quando disponível)
