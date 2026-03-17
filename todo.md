@@ -90,3 +90,14 @@
 - [ ] Implementar webhook para notificações de pagamento
 - [x] Adicionar suporte a múltiplos métodos de pagamento
 - [ ] Adicionar credenciais de pagamento (quando disponível)
+
+
+## Fase 6: Upload de Arquivos e Atividades (Em Progresso)
+- [ ] Integrar upload real de arquivos (S3/armazenamento em nuvem)
+- [x] Criar interface para gerenciar atividades/questões
+- [x] Implementar sistema de questões (múltipla escolha, texto livre, dissertação)
+- [x] Criar tela de resposta de atividades
+- [x] Implementar validação de respostas
+- [x] Adicionar feedback (correto/incorreto)
+- [x] Armazenar progresso do usuário nas atividades
+- [x] Criar dashboard de atividades

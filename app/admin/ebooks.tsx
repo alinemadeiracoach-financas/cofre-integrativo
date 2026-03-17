@@ -168,6 +168,16 @@ export default function AdminEbooksScreen() {
                       </TouchableOpacity>
 
                       <TouchableOpacity
+                        className="px-3 py-2 bg-primary rounded"
+                        onPress={() => router.push({
+                          pathname: "/admin/activities/[ebookId]",
+                          params: { ebookId: item.id },
+                        } as any)}
+                      >
+                        <Text className="text-white text-xs font-semibold">Atividades</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
                         className={`px-3 py-2 rounded ${
                           item.published ? "bg-warning" : "bg-success"
                         }`}
