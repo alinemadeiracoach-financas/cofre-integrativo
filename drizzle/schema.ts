@@ -25,4 +25,115 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * E-books table - stores all e-books uploaded by users (authors/publishers)
+ */
+export const ebooks = mysqlTable("ebooks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  author: varchar("author", { length: 255 }).notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  price: int("price").notNull(),
+  coverImageUrl: text("coverImageUrl"),
+  fileUrl: text("fileUrl").notNull(),
+  fileType: varchar("fileType", { length: 10 }).notNull(),
+  pages: int("pages"),
+  language: varchar("language", { length: 10 }).default("pt-BR").notNull(),
+  published: int("published").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Ebook = typeof ebooks.$inferSelect;
+export type InsertEbook = typeof ebooks.$inferInsert;
+
+/**
+ * Purchases table - tracks which users have purchased which e-books
+ */
+export const purchases = mysqlTable("purchases", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  price: int("price").notNull(),
+  paymentMethod: varchar("paymentMethod", { length: 50 }).notNull(),
+  transactionId: varchar("transactionId", { length: 255 }).notNull(),
+  status: mysqlEnum("status", ["pending", "completed", "failed", "refunded"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Purchase = typeof purchases.$inferSelect;
+export type InsertPurchase = typeof purchases.$inferInsert;
+
+/**
+ * Annotations table - stores user annotations and notes on blank pages
+ */
+export const annotations = mysqlTable("annotations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  pageNumber: int("pageNumber").notNull(),
+  annotationType: varchar("annotationType", { length: 20 }).notNull(),
+  content: text("content").notNull(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Annotation = typeof annotations.$inferSelect;
+export type InsertAnnotation = typeof annotations.$inferInsert;
+
+/**
+ * Activities table - stores interactive activities/questions in e-books
+ */
+export const activities = mysqlTable("activities", {
+  id: int("id").autoincrement().primaryKey(),
+  ebookId: int("ebookId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  pageNumber: int("pageNumber").notNull(),
+  activityType: varchar("activityType", { length: 50 }).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Activity = typeof activities.$inferSelect;
+export type InsertActivity = typeof activities.$inferInsert;
+
+/**
+ * Activity Responses table - stores user responses to activities
+ */
+export const activityResponses = mysqlTable("activityResponses", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  activityId: int("activityId").notNull(),
+  response: text("response").notNull(),
+  isCorrect: int("isCorrect"),
+  feedback: text("feedback"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ActivityResponse = typeof activityResponses.$inferSelect;
+export type InsertActivityResponse = typeof activityResponses.$inferInsert;
+
+/**
+ * Reading Progress table - tracks user's reading progress
+ */
+export const readingProgress = mysqlTable("readingProgress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  currentPage: int("currentPage").default(0).notNull(),
+  totalPages: int("totalPages").notNull(),
+  percentageRead: int("percentageRead").default(0).notNull(),
+  lastReadAt: timestamp("lastReadAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ReadingProgress = typeof readingProgress.$inferSelect;
+export type InsertReadingProgress = typeof readingProgress.$inferInsert;

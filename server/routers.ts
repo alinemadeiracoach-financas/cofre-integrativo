@@ -1,10 +1,11 @@
+import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import * as db from "./db";
 
 export const appRouter = router({
-  // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
@@ -17,12 +18,275 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // E-books routes
+  ebooks: router({
+    // Get all published e-books (public)
+    list: publicProcedure.query(() => db.getPublishedEbooks()),
+
+    // Get e-books by current user (protected)
+    myEbooks: protectedProcedure.query(({ ctx }) =>
+      db.getEbooksByUser(ctx.user.id)
+    ),
+
+    // Get single e-book details
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(({ input }) => db.getEbookById(input.id)),
+
+    // Create new e-book (protected)
+    create: protectedProcedure
+      .input(z.object({
+        title: z.string().min(1).max(255),
+        description: z.string().optional(),
+        author: z.string().min(1).max(255),
+        category: z.string().min(1).max(100),
+        price: z.number().int().positive(),
+        coverImageUrl: z.string().url().optional(),
+        fileUrl: z.string().url(),
+        fileType: z.enum(["pdf", "epub"]),
+        pages: z.number().int().positive().optional(),
+        language: z.string().default("pt-BR"),
+      }))
+      .mutation(({ ctx, input }) =>
+        db.createEbook({
+          userId: ctx.user.id,
+          ...input,
+        })
+      ),
+
+    // Update e-book (protected, only author)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).max(255).optional(),
+        description: z.string().optional(),
+        price: z.number().int().positive().optional(),
+        coverImageUrl: z.string().url().optional(),
+        published: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const ebook = await db.getEbookById(input.id);
+        if (!ebook || ebook.userId !== ctx.user.id) {
+          throw new Error("Unauthorized");
+        }
+        const { id, ...updateData } = input;
+        await db.updateEbook(id, updateData);
+      }),
+
+    // Delete e-book (protected, only author)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const ebook = await db.getEbookById(input.id);
+        if (!ebook || ebook.userId !== ctx.user.id) {
+          throw new Error("Unauthorized");
+        }
+        await db.deleteEbook(input.id);
+      }),
+  }),
+
+  // Purchases routes
+  purchases: router({
+    // Get user's purchases (protected)
+    list: protectedProcedure.query(({ ctx }) =>
+      db.getUserPurchases(ctx.user.id)
+    ),
+
+    // Check if user has purchased an e-book
+    hasPurchased: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ ctx, input }) =>
+        db.userHasPurchased(ctx.user.id, input.ebookId)
+      ),
+
+    // Create purchase (protected)
+    create: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        price: z.number().int().positive(),
+        paymentMethod: z.enum(["pagseguro", "mercadopago"]),
+        transactionId: z.string(),
+      }))
+      .mutation(({ ctx, input }) =>
+        db.createPurchase({
+          userId: ctx.user.id,
+          ...input,
+          status: "completed",
+        })
+      ),
+
+    // Update purchase status (protected)
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["pending", "completed", "failed", "refunded"]),
+      }))
+      .mutation(({ input }) =>
+        db.updatePurchase(input.id, { status: input.status })
+      ),
+  }),
+
+  // Annotations routes
+  annotations: router({
+    // Get annotations for a specific e-book (protected)
+    list: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ ctx, input }) =>
+        db.getAnnotations(ctx.user.id, input.ebookId)
+      ),
+
+    // Create annotation (protected)
+    create: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        pageNumber: z.number().int().positive(),
+        annotationType: z.enum(["drawing", "text", "note"]),
+        content: z.string(),
+      }))
+      .mutation(({ ctx, input }) =>
+        db.createAnnotation({
+          userId: ctx.user.id,
+          ...input,
+        })
+      ),
+
+    // Delete annotation (protected)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) =>
+        db.deleteAnnotation(input.id)
+      ),
+  }),
+
+  // Activities routes
+  activities: router({
+    // Get activities for an e-book (public)
+    list: publicProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ input }) =>
+        db.getActivitiesByEbook(input.ebookId)
+      ),
+
+    // Get single activity
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(({ input }) =>
+        db.getActivityById(input.id)
+      ),
+
+    // Create activity (protected, only e-book author)
+    create: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        title: z.string().min(1).max(255),
+        description: z.string().optional(),
+        pageNumber: z.number().int().positive(),
+        activityType: z.enum(["multiple_choice", "text_input", "essay"]),
+        content: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const ebook = await db.getEbookById(input.ebookId);
+        if (!ebook || ebook.userId !== ctx.user.id) {
+          throw new Error("Unauthorized");
+        }
+        return db.createActivity(input);
+      }),
+
+    // Update activity (protected, only e-book author)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).max(255).optional(),
+        description: z.string().optional(),
+        content: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const activity = await db.getActivityById(input.id);
+        if (!activity) throw new Error("Activity not found");
+        
+        const ebook = await db.getEbookById(activity.ebookId);
+        if (!ebook || ebook.userId !== ctx.user.id) {
+          throw new Error("Unauthorized");
+        }
+        
+        const { id, ...updateData } = input;
+        await db.updateActivity(id, updateData);
+      }),
+
+    // Delete activity (protected, only e-book author)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const activity = await db.getActivityById(input.id);
+        if (!activity) throw new Error("Activity not found");
+        
+        const ebook = await db.getEbookById(activity.ebookId);
+        if (!ebook || ebook.userId !== ctx.user.id) {
+          throw new Error("Unauthorized");
+        }
+        
+        await db.deleteActivity(input.id);
+      }),
+  }),
+
+  // Activity Responses routes
+  activityResponses: router({
+    // Get user's responses to an activity (protected)
+    list: protectedProcedure
+      .input(z.object({ activityId: z.number() }))
+      .query(({ ctx, input }) =>
+        db.getUserActivityResponses(ctx.user.id, input.activityId)
+      ),
+
+    // Submit response to activity (protected)
+    submit: protectedProcedure
+      .input(z.object({
+        activityId: z.number(),
+        response: z.string(),
+      }))
+      .mutation(({ ctx, input }) =>
+        db.createActivityResponse({
+          userId: ctx.user.id,
+          ...input,
+        })
+      ),
+
+    // Update response (protected)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        response: z.string().optional(),
+        isCorrect: z.number().optional(),
+        feedback: z.string().optional(),
+      }))
+      .mutation(({ input }) => {
+        const { id, ...updateData } = input;
+        return db.updateActivityResponse(id, updateData);
+      }),
+  }),
+
+  // Reading Progress routes
+  readingProgress: router({
+    // Get reading progress (protected)
+    get: protectedProcedure
+      .input(z.object({ ebookId: z.number() }))
+      .query(({ ctx, input }) =>
+        db.getReadingProgress(ctx.user.id, input.ebookId)
+      ),
+
+    // Update reading progress (protected)
+    update: protectedProcedure
+      .input(z.object({
+        ebookId: z.number(),
+        currentPage: z.number().int().nonnegative(),
+        totalPages: z.number().int().positive(),
+        percentageRead: z.number().int().min(0).max(100),
+      }))
+      .mutation(({ ctx, input }) => {
+        const { ebookId, ...progressData } = input;
+        return db.updateReadingProgress(ctx.user.id, ebookId, progressData);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

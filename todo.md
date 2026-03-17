@@ -1,0 +1,69 @@
+# E-book Reader App - TODO
+
+## Fase 1: Configuração e Autenticação
+- [x] Gerar logo/ícone do app
+- [x] Configurar branding (app name, colors)
+- [x] Implementar sistema de autenticação (login/registro)
+- [x] Configurar banco de dados PostgreSQL
+- [x] Criar API de autenticação
+
+## Fase 2: Painel Administrativo
+- [ ] Criar interface de upload de e-books
+- [ ] Implementar gerenciamento de e-books (editar, deletar, publicar)
+- [ ] Criar formulário de preço e descrição
+- [ ] Implementar sistema de categorias
+
+## Fase 2.5: Telas Principais (Em Progresso)
+- [x] Criar tela de login com OAuth
+- [x] Criar home screen com biblioteca
+- [x] Criar tela de loja/catálogo
+- [x] Criar tela de perfil do usuário
+- [x] Criar tela de detalhes do e-book
+- [x] Criar leitor básico de e-books
+
+## Fase 3: Leitor de E-books
+- [x] Implementar suporte a PDF (básico)
+- [ ] Implementar suporte a EPUB
+- [x] Criar navegação por página/capítulo
+- [x] Adicionar controles de zoom e tamanho de fonte
+- [x] Implementar modo noturno
+- [ ] Adicionar marcadores
+
+## Fase 4: Telas de Anotações
+- [ ] Implementar canvas para desenho
+- [ ] Adicionar ferramentas de desenho (caneta, borracha, cores)
+- [ ] Implementar teclado para texto
+- [ ] Salvar anotações com timestamp
+- [ ] Vincular anotações às páginas
+- [ ] Integrar com leitor de e-books
+
+## Fase 5: Atividades Interativas
+- [ ] Criar sistema de questões (múltipla escolha, texto livre)
+- [ ] Implementar validação de respostas
+- [ ] Adicionar feedback (correto/incorreto)
+- [ ] Armazenar progresso do usuário
+- [ ] Criar dashboard de atividades
+- [ ] Integrar com leitor de e-books
+
+## Fase 6: Loja e Pagamento
+- [ ] Implementar catálogo de e-books
+- [ ] Criar sistema de busca e filtros
+- [ ] Integrar PagSeguro
+- [ ] Integrar Mercado Pago
+- [ ] Implementar carrinho de compras
+- [ ] Criar fluxo de checkout
+
+## Fase 7: Perfil e Configurações
+- [ ] Implementar tela de perfil
+- [ ] Adicionar histórico de compras
+- [ ] Criar tela de configurações
+- [ ] Implementar preferências de leitura
+- [ ] Adicionar logout
+
+## Fase 8: UI/UX e Testes
+- [ ] Polir interface visual
+- [ ] Adicionar animações e transições
+- [ ] Testar fluxos de usuário
+- [ ] Testar em iOS e Android
+- [ ] Otimizar performance
+- [ ] Testes de acessibilidade

@@ -1,45 +1,106 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
-
+import { ScrollView, Text, View, TouchableOpacity, FlatList, ActivityIndicator } from "react-native";
+import { useRouter } from "expo-router";
+import { useAuth } from "@/hooks/use-auth";
+import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
+import { useColors } from "@/hooks/use-colors";
 
-/**
- * Home Screen - NativeWind Example
- *
- * This template uses NativeWind (Tailwind CSS for React Native).
- * You can use familiar Tailwind classes directly in className props.
- *
- * Key patterns:
- * - Use `className` instead of `style` for most styling
- * - Theme colors: use tokens directly (bg-background, text-foreground, bg-primary, etc.); no dark: prefix needed
- * - Responsive: standard Tailwind breakpoints work on web
- * - Custom colors defined in tailwind.config.js
- */
 export default function HomeScreen() {
+  const router = useRouter();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const colors = useColors();
+  const { data: myEbooks, isLoading: ebooksLoading } = trpc.ebooks.myEbooks.useQuery(
+    undefined,
+    { enabled: isAuthenticated }
+  );
+
+  if (authLoading) {
+    return (
+      <ScreenContainer className="flex items-center justify-center">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </ScreenContainer>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <ScreenContainer className="flex items-center justify-center p-6">
+        <View className="gap-6 items-center">
+          <Text className="text-3xl font-bold text-foreground text-center">
+            Bem-vindo ao E-book Reader
+          </Text>
+          <Text className="text-base text-muted text-center">
+            Faça login para acessar sua biblioteca de e-books
+          </Text>
+            <TouchableOpacity
+              className="bg-primary px-8 py-3 rounded-full"
+              onPress={() => router.push("/(tabs)/store")}
+          >
+            <Text className="text-white font-semibold text-center">Entrar</Text>
+          </TouchableOpacity>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   return (
-    <ScreenContainer className="p-6">
+    <ScreenContainer className="p-4">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 gap-8">
-          {/* Hero Section */}
-          <View className="items-center gap-2">
-            <Text className="text-4xl font-bold text-foreground">Welcome</Text>
-            <Text className="text-base text-muted text-center">
-              Edit app/(tabs)/index.tsx to get started
+        <View className="gap-6">
+          {/* Header */}
+          <View className="gap-2">
+            <Text className="text-3xl font-bold text-foreground">
+              Olá, {user?.name || "Leitor"}
             </Text>
+            <Text className="text-base text-muted">Sua biblioteca de e-books</Text>
           </View>
 
-          {/* Example Card */}
-          <View className="w-full max-w-sm self-center bg-surface rounded-2xl p-6 shadow-sm border border-border">
-            <Text className="text-lg font-semibold text-foreground mb-2">NativeWind Ready</Text>
-            <Text className="text-sm text-muted leading-relaxed">
-              Use Tailwind CSS classes directly in your React Native components.
-            </Text>
-          </View>
+          {/* My E-books Section */}
+          <View className="gap-3">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-xl font-semibold text-foreground">Meus E-books</Text>
+              <TouchableOpacity onPress={() => router.push("/(tabs)/store")}>
+                <Text className="text-primary font-semibold">Ver Loja</Text>
+              </TouchableOpacity>
+            </View>
 
-          {/* Example Button */}
-          <View className="items-center">
-            <TouchableOpacity className="bg-primary px-6 py-3 rounded-full active:opacity-80">
-              <Text className="text-background font-semibold">Get Started</Text>
-            </TouchableOpacity>
+            {ebooksLoading ? (
+              <ActivityIndicator size="large" color={colors.primary} />
+            ) : myEbooks && myEbooks.length > 0 ? (
+              <FlatList
+                data={myEbooks}
+                keyExtractor={(item) => item.id.toString()}
+                scrollEnabled={false}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    className="bg-surface rounded-lg p-4 mb-3 border border-border"
+                    onPress={() => router.push(`/reader/${item.id}`)}
+                  >
+                    <Text className="text-lg font-semibold text-foreground">{item.title}</Text>
+                    <Text className="text-sm text-muted mt-1">{item.author}</Text>
+                    <View className="mt-3 h-1 bg-border rounded-full overflow-hidden">
+                      <View
+                        className="h-full bg-primary"
+                        style={{ width: "45%" }}
+                      />
+                    </View>
+                    <Text className="text-xs text-muted mt-2">45% lido</Text>
+                  </TouchableOpacity>
+                )}
+              />
+            ) : (
+              <View className="bg-surface rounded-lg p-6 items-center gap-3 border border-border">
+                <Text className="text-base text-muted text-center">
+                  Você ainda não tem e-books. Visite a loja para começar!
+                </Text>
+                <TouchableOpacity
+                  className="bg-primary px-6 py-2 rounded-full"
+                  onPress={() => router.push("/(tabs)/store")}
+                >
+                  <Text className="text-white font-semibold">Ir para Loja</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         </View>
       </ScrollView>

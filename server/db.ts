@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,205 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// E-books functions
+export async function createEbook(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(ebooks).values(data);
+  return (result as any).insertId;
+}
+
+export async function getEbooksByUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(ebooks).where(eq(ebooks.userId, userId));
+}
+
+export async function getPublishedEbooks() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(ebooks).where(eq(ebooks.published, 1));
+}
+
+export async function getEbookById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(ebooks).where(eq(ebooks.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateEbook(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(ebooks).set(data).where(eq(ebooks.id, id));
+}
+
+export async function deleteEbook(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(ebooks).where(eq(ebooks.id, id));
+}
+
+// Purchases functions
+export async function createPurchase(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(purchases).values(data);
+  return (result as any).insertId;
+}
+
+export async function getUserPurchases(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(purchases).where(eq(purchases.userId, userId));
+}
+
+export async function getPurchaseById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(purchases).where(eq(purchases.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updatePurchase(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(purchases).set(data).where(eq(purchases.id, id));
+}
+
+export async function userHasPurchased(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const result = await db.select().from(purchases).where(
+    and(eq(purchases.userId, userId), eq(purchases.ebookId, ebookId), eq(purchases.status, "completed"))
+  ).limit(1);
+  return result.length > 0;
+}
+
+// Annotations functions
+export async function createAnnotation(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(annotations).values(data);
+  return (result as any).insertId;
+}
+
+export async function getAnnotations(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(annotations).where(
+    and(eq(annotations.userId, userId), eq(annotations.ebookId, ebookId))
+  );
+}
+
+export async function deleteAnnotation(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(annotations).where(eq(annotations.id, id));
+}
+
+// Activities functions
+export async function getActivitiesByEbook(ebookId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(activities).where(eq(activities.ebookId, ebookId));
+}
+
+export async function getActivityById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(activities).where(eq(activities.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createActivity(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(activities).values(data);
+  return (result as any).insertId;
+}
+
+export async function updateActivity(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(activities).set(data).where(eq(activities.id, id));
+}
+
+export async function deleteActivity(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(activities).where(eq(activities.id, id));
+}
+
+// Activity Responses functions
+export async function createActivityResponse(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(activityResponses).values(data);
+  return (result as any).insertId;
+}
+
+export async function getUserActivityResponses(userId: number, activityId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(activityResponses).where(
+    and(eq(activityResponses.userId, userId), eq(activityResponses.activityId, activityId))
+  );
+}
+
+export async function updateActivityResponse(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(activityResponses).set(data).where(eq(activityResponses.id, id));
+}
+
+// Reading Progress functions
+export async function getReadingProgress(userId: number, ebookId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(readingProgress).where(
+    and(eq(readingProgress.userId, userId), eq(readingProgress.ebookId, ebookId))
+  ).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateReadingProgress(userId: number, ebookId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getReadingProgress(userId, ebookId);
+  if (existing) {
+    await db.update(readingProgress).set(data).where(
+      and(eq(readingProgress.userId, userId), eq(readingProgress.ebookId, ebookId))
+    );
+  } else {
+    await db.insert(readingProgress).values({
+      userId,
+      ebookId,
+      ...data,
+    });
+  }
+}
