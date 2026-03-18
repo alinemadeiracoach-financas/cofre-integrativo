@@ -187,5 +187,6 @@
 - [x] Relatório de vendas com gráficos avançados
 - [x] Análise de comportamento de usuários
 - [x] Exportação de relatórios em CSV
-- [ ] Gerenciamento de atividades (interface completa)
+- [x] Gerenciamento de atividades (interface completa)
+- [x] Sistema de notificações em tempo real
 - [ ] Configurações da plataforma

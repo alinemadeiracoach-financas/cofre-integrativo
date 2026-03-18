@@ -60,6 +60,144 @@ async function startServer() {
     res.json({ ok: true, timestamp: Date.now() });
   });
 
+  // Admin REST endpoints for activities
+  app.get("/api/admin/activities", async (req, res) => {
+    try {
+      const ebookId = req.query.ebookId as string;
+      if (!ebookId) {
+        return res.status(400).json({ error: "ebookId is required" });
+      }
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      const activities = await db
+        .select()
+        .from(require("../db").activities)
+        .where(require("drizzle-orm").eq(require("../db").activities.ebookId, parseInt(ebookId)));
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching activities:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/activities", async (req, res) => {
+    try {
+      const { ebookId, type, question, options, correctAnswer, page } = req.body;
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      const result = await db.insert(require("../db").activities).values({
+        ebookId,
+        type,
+        question,
+        options: JSON.stringify(options),
+        correctAnswer,
+        page,
+      });
+      res.json({ id: (result as any).insertId });
+    } catch (error) {
+      console.error("Error creating activity:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/admin/activities/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { type, question, options, correctAnswer, page } = req.body;
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      await db.update(require("../db").activities)
+        .set({ type, question, options: JSON.stringify(options), correctAnswer, page })
+        .where(require("drizzle-orm").eq(require("../db").activities.id, parseInt(id)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating activity:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/admin/activities/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      await db.delete(require("../db").activities)
+        .where(require("drizzle-orm").eq(require("../db").activities.id, parseInt(id)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting activity:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Admin REST endpoints for notifications
+  app.get("/api/admin/notifications", async (req, res) => {
+    try {
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      const notifications = await db
+        .select()
+        .from(require("../db").notifications)
+        .orderBy(require("drizzle-orm").desc(require("../db").notifications.createdAt));
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admin/notifications/unread-count", async (req, res) => {
+    try {
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      const result = await db
+        .select()
+        .from(require("../db").notifications)
+        .where(require("drizzle-orm").eq(require("../db").notifications.read, 0));
+      res.json({ count: result.length });
+    } catch (error) {
+      console.error("Error fetching unread count:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/admin/notifications/:id/read", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      await db.update(require("../db").notifications)
+        .set({ read: 1 })
+        .where(require("drizzle-orm").eq(require("../db").notifications.id, parseInt(id)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/admin/notifications/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const db = await require("../db").getDb();
+      if (!db) return res.status(500).json({ error: "Database not available" });
+      
+      await db.delete(require("../db").notifications)
+        .where(require("drizzle-orm").eq(require("../db").notifications.id, parseInt(id)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.use(
     "/api/trpc",
     createExpressMiddleware({

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Menu, X, LogOut } from 'lucide-react'
+import NotificationCenter from './NotificationCenter'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -81,7 +82,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           >
             {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-          <div className="text-gray-600">Painel Administrativo</div>
+          <div className="flex items-center gap-4">
+            <div className="text-gray-600">Painel Administrativo</div>
+            <NotificationCenter />
+          </div>
         </div>
 
         {/* Content */}

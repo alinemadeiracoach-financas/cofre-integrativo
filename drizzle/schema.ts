@@ -212,3 +212,19 @@ export const downloadedEbooks = mysqlTable("downloadedEbooks", {
 });
 export type DownloadedEbook = typeof downloadedEbooks.$inferSelect;
 export type InsertDownloadedEbook = typeof downloadedEbooks.$inferInsert;
+
+/**
+ * Notifications table - stores notifications for admin and users
+ */
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: mysqlEnum("type", ["sale", "activity", "payment", "system"]).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  message: text("message").notNull(),
+  read: int("read").default(0).notNull(),
+  data: text("data"), // JSON data for notification details
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;

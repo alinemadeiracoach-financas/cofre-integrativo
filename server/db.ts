@@ -1,6 +1,6 @@
 import { eq, and, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress, favorites, readingLists, readingListItems, reviews, downloadedEbooks } from "../drizzle/schema";
+import { InsertUser, users, ebooks, purchases, annotations, activities, activityResponses, readingProgress, favorites, readingLists, readingListItems, reviews, downloadedEbooks, notifications } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -513,4 +513,66 @@ export async function updateDownloadAccessTime(userId: number, ebookId: number) 
   await db.update(downloadedEbooks).set({ lastAccessedAt: new Date() }).where(
     and(eq(downloadedEbooks.userId, userId), eq(downloadedEbooks.ebookId, ebookId))
   );
+}
+
+
+// Notifications functions
+export async function createNotification(data: {
+  userId: number;
+  type: "sale" | "activity" | "payment" | "system";
+  title: string;
+  message: string;
+  data?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(notifications).values(data);
+  return (result as any).insertId;
+}
+
+export async function getNotificationsByUser(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .select()
+    .from(notifications)
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt));
+}
+
+export async function markNotificationAsRead(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .update(notifications)
+    .set({ read: 1 })
+    .where(eq(notifications.id, id));
+}
+
+export async function deleteNotification(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.delete(notifications).where(eq(notifications.id, id));
+}
+
+export async function getUnreadNotificationCount(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select({ count: db.selectDistinct().from(notifications).where(and(
+      eq(notifications.userId, userId),
+      eq(notifications.read, 0)
+    )) })
+    .from(notifications)
+    .where(and(
+      eq(notifications.userId, userId),
+      eq(notifications.read, 0)
+    ));
+
+  return result.length;
 }

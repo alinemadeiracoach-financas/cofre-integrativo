@@ -512,6 +512,29 @@ export const appRouter = router({
         db.updateDownloadAccessTime(ctx.user.id, input.ebookId)
       ),
   }),
+
+  // Notifications routes
+  notifications: router({
+    // Get user notifications
+    list: protectedProcedure.query(({ ctx }) =>
+      db.getNotificationsByUser(ctx.user.id)
+    ),
+
+    // Mark as read
+    markAsRead: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) => db.markNotificationAsRead(input.id)),
+
+    // Delete notification
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) => db.deleteNotification(input.id)),
+
+    // Get unread count
+    unreadCount: protectedProcedure.query(({ ctx }) =>
+      db.getUnreadNotificationCount(ctx.user.id)
+    ),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
