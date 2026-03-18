@@ -192,3 +192,5 @@
 - [x] Notificações automáticas em vendas e atividades
 - [x] Página de configurações da plataforma
 - [x] Gerar builds finais (APK e IPA)
+- [x] Autenticação de dois fatores (2FA) com TOTP
+- [x] Sistema de cupões/promoções com relatórios

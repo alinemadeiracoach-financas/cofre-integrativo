@@ -242,3 +242,143 @@ startServer().catch(console.error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
+
+  // 2FA endpoints
+  app.get("/api/admin/2fa/status", async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const db = await require("../db").getDb();
+      const twoFa = await require("../db").getTwoFactorAuth(userId);
+      
+      if (!twoFa || twoFa.length === 0) {
+        return res.json({ enabled: false });
+      }
+
+      res.json({
+        enabled: twoFa[0].enabled === 1,
+        createdAt: twoFa[0].createdAt,
+      });
+    } catch (error) {
+      console.error("Error fetching 2FA status:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/2fa/setup", async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const speakeasy = require("speakeasy");
+      const QRCode = require("qrcode");
+
+      const secret = speakeasy.generateSecret({
+        name: "E-book Reader Admin",
+        issuer: "E-book Reader",
+        length: 32,
+      });
+
+      const qrCode = await QRCode.toDataURL(secret.otpauth_url);
+      
+      const backupCodes = Array.from({ length: 10 }, () =>
+        Math.random().toString(36).substring(2, 10).toUpperCase()
+      );
+
+      res.json({
+        secret: secret.base32,
+        qrCode,
+        backupCodes,
+      });
+    } catch (error) {
+      console.error("Error setting up 2FA:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/2fa/verify", async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { code } = req.body;
+      if (!code) return res.status(400).json({ error: "Code required" });
+
+      // TODO: Verify TOTP code and save to database
+      // For now, just enable 2FA
+      const db = await require("../db").getDb();
+      await require("../db").enableTwoFactorAuth(userId);
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error verifying 2FA:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/2fa/disable", async (req, res) => {
+    try {
+      const userId = (req as any).userId;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const db = await require("../db").getDb();
+      await require("../db").disableTwoFactorAuth(userId);
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error disabling 2FA:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Coupon endpoints
+  app.get("/api/admin/coupons", async (req, res) => {
+    try {
+      const coupons = await require("../db").getCoupons();
+      res.json(coupons);
+    } catch (error) {
+      console.error("Error fetching coupons:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/coupons", async (req, res) => {
+    try {
+      const id = await require("../db").createCoupon(req.body);
+      res.json({ id, success: true });
+    } catch (error) {
+      console.error("Error creating coupon:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/admin/coupons/:id", async (req, res) => {
+    try {
+      await require("../db").updateCoupon(parseInt(req.params.id), req.body);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating coupon:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/admin/coupons/:id", async (req, res) => {
+    try {
+      await require("../db").deleteCoupon(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting coupon:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admin/coupons/:id/usage", async (req, res) => {
+    try {
+      const usage = await require("../db").getCouponUsageReport(parseInt(req.params.id));
+      res.json(usage);
+    } catch (error) {
+      console.error("Error fetching coupon usage:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });

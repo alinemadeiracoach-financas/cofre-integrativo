@@ -614,3 +614,145 @@ export async function updateSettings(data: any) {
   console.log("[Settings] Updated:", data);
   return { success: true };
 }
+
+
+// 2FA Functions
+export async function createTwoFactorAuth(userId: number, secret: string, backupCodes: string[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(require("../drizzle/schema").twoFactorAuth).values({
+    userId,
+    secret,
+    backupCodes: JSON.stringify(backupCodes),
+    enabled: 0,
+  });
+  return (result as any).insertId;
+}
+
+export async function getTwoFactorAuth(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .select()
+    .from(require("../drizzle/schema").twoFactorAuth)
+    .where(eq(require("../drizzle/schema").twoFactorAuth.userId, userId));
+}
+
+export async function enableTwoFactorAuth(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .update(require("../drizzle/schema").twoFactorAuth)
+    .set({ enabled: 1 })
+    .where(eq(require("../drizzle/schema").twoFactorAuth.userId, userId));
+}
+
+export async function disableTwoFactorAuth(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .update(require("../drizzle/schema").twoFactorAuth)
+    .set({ enabled: 0 })
+    .where(eq(require("../drizzle/schema").twoFactorAuth.userId, userId));
+}
+
+// Coupon Functions
+export async function createCoupon(data: {
+  code: string;
+  description?: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  maxUses?: number;
+  minPurchaseAmount?: number;
+  maxDiscountAmount?: number;
+  validFrom: Date;
+  validUntil: Date;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(require("../drizzle/schema").coupons).values(data);
+  return (result as any).insertId;
+}
+
+export async function getCoupons(active?: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  let query = db.select().from(require("../drizzle/schema").coupons);
+  
+  if (active !== undefined) {
+    query = query.where(eq(require("../drizzle/schema").coupons.active, active ? 1 : 0));
+  }
+
+  return query.orderBy(desc(require("../drizzle/schema").coupons.createdAt));
+}
+
+export async function getCouponByCode(code: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(require("../drizzle/schema").coupons)
+    .where(eq(require("../drizzle/schema").coupons.code, code.toUpperCase()));
+
+  return result[0] || null;
+}
+
+export async function updateCoupon(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .update(require("../drizzle/schema").coupons)
+    .set(data)
+    .where(eq(require("../drizzle/schema").coupons.id, id));
+}
+
+export async function deleteCoupon(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db
+    .delete(require("../drizzle/schema").coupons)
+    .where(eq(require("../drizzle/schema").coupons.id, id));
+}
+
+export async function useCoupon(couponId: number, userId: number, discountAmount: number, purchaseId?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Record usage
+  await db.insert(require("../drizzle/schema").couponUsage).values({
+    couponId,
+    userId,
+    purchaseId,
+    discountAmount,
+  });
+
+  // Increment usage count
+  await db
+    .update(require("../drizzle/schema").coupons)
+    .set({ currentUses: require("drizzle-orm").sql`currentUses + 1` })
+    .where(eq(require("../drizzle/schema").coupons.id, couponId));
+}
+
+export async function getCouponUsageReport(couponId?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  let query = db
+    .select()
+    .from(require("../drizzle/schema").couponUsage);
+
+  if (couponId) {
+    query = query.where(eq(require("../drizzle/schema").couponUsage.couponId, couponId));
+  }
+
+  return query.orderBy(desc(require("../drizzle/schema").couponUsage.usedAt));
+}

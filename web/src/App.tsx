@@ -6,6 +6,8 @@ import EbooksPage from './pages/Ebooks'
 import UsersPage from './pages/Users'
 import SalesPage from './pages/Sales'
 import ActivitiesPage from './pages/Activities'
+import TwoFactorAuthPage from './pages/TwoFactorAuth'
+import CouponsPage from './pages/Coupons'
 import SettingsPage from './pages/Settings'
 import LoginPage from './pages/Login'
 import { useAuth } from './hooks/useAuth'
@@ -43,6 +45,8 @@ export default function App() {
                     <Route path="/users" element={<UsersPage />} />
                     <Route path="/sales" element={<SalesPage />} />
                     <Route path="/activities" element={<ActivitiesPage />} />
+                    <Route path="/coupons" element={<CouponsPage />} />
+                    <Route path="/2fa" element={<TwoFactorAuthPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
                   </Routes>
                 </Layout>

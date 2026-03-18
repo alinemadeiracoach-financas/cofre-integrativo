@@ -228,3 +228,55 @@ export const notifications = mysqlTable("notifications", {
 });
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
+
+
+/**
+ * Two-Factor Authentication table - stores TOTP secrets and backup codes
+ */
+export const twoFactorAuth = mysqlTable("twoFactorAuth", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  secret: varchar("secret", { length: 255 }).notNull(),
+  backupCodes: text("backupCodes").notNull(), // JSON array of backup codes
+  enabled: int("enabled").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type TwoFactorAuth = typeof twoFactorAuth.$inferSelect;
+export type InsertTwoFactorAuth = typeof twoFactorAuth.$inferInsert;
+
+/**
+ * Coupons/Promotions table - stores discount codes and promotions
+ */
+export const coupons = mysqlTable("coupons", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 50 }).notNull().unique(),
+  description: text("description"),
+  discountType: mysqlEnum("discountType", ["percentage", "fixed"]).notNull(),
+  discountValue: int("discountValue").notNull(), // percentage (0-100) or fixed amount in cents
+  maxUses: int("maxUses"), // null = unlimited
+  currentUses: int("currentUses").default(0).notNull(),
+  minPurchaseAmount: int("minPurchaseAmount"), // minimum purchase in cents
+  maxDiscountAmount: int("maxDiscountAmount"), // maximum discount in cents
+  validFrom: timestamp("validFrom").notNull(),
+  validUntil: timestamp("validUntil").notNull(),
+  active: int("active").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type Coupon = typeof coupons.$inferSelect;
+export type InsertCoupon = typeof coupons.$inferInsert;
+
+/**
+ * Coupon Usage table - tracks when coupons are used
+ */
+export const couponUsage = mysqlTable("couponUsage", {
+  id: int("id").autoincrement().primaryKey(),
+  couponId: int("couponId").notNull(),
+  userId: int("userId").notNull(),
+  purchaseId: int("purchaseId"),
+  discountAmount: int("discountAmount").notNull(), // in cents
+  usedAt: timestamp("usedAt").defaultNow().notNull(),
+});
+export type CouponUsage = typeof couponUsage.$inferSelect;
+export type InsertCouponUsage = typeof couponUsage.$inferInsert;

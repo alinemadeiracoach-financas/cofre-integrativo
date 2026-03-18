@@ -21,6 +21,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: '/users', label: 'Usuários', icon: '👥' },
     { path: '/sales', label: 'Vendas', icon: '💰' },
     { path: '/activities', label: 'Atividades', icon: '📝' },
+    { path: '/coupons', label: 'Cupons', icon: '🎟️' },
+    { path: '/2fa', label: '2FA', icon: '🔐' },
     { path: '/settings', label: 'Configurações', icon: '⚙️' },
   ]
 
