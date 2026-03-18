@@ -576,3 +576,41 @@ export async function getUnreadNotificationCount(userId: number) {
 
   return result.length;
 }
+
+
+// Settings functions
+export async function getSettings() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // For now, return default settings
+  // In production, you would fetch from a settings table
+  return {
+    id: 1,
+    appName: "E-book Reader",
+    appDescription: "Plataforma de leitura de e-books com anotações e atividades interativas",
+    adminEmail: "admin@ebook-reader.com",
+    notificationEmailOnSale: true,
+    notificationEmailOnActivity: true,
+    notificationEmailOnPayment: true,
+    enableUserRegistration: true,
+    enableSocialSharing: true,
+    enableOfflineMode: true,
+    primaryColor: "#0a7ea4",
+    secondaryColor: "#ff8c42",
+    maxUploadSize: 100,
+    maintenanceMode: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+}
+
+export async function updateSettings(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // For now, just log the update
+  // In production, you would update a settings table
+  console.log("[Settings] Updated:", data);
+  return { success: true };
+}

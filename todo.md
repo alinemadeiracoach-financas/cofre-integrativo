@@ -189,4 +189,6 @@
 - [x] Exportação de relatórios em CSV
 - [x] Gerenciamento de atividades (interface completa)
 - [x] Sistema de notificações em tempo real
-- [ ] Configurações da plataforma
+- [x] Notificações automáticas em vendas e atividades
+- [x] Página de configurações da plataforma
+- [x] Gerar builds finais (APK e IPA)

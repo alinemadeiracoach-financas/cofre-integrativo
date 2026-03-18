@@ -219,3 +219,26 @@ async function startServer() {
 }
 
 startServer().catch(console.error);
+
+  // Settings endpoints
+  app.get("/api/admin/settings", async (req, res) => {
+    try {
+      const db = await require("../db").getDb();
+      const settings = await require("../db").getSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/admin/settings", async (req, res) => {
+    try {
+      const db = await require("../db").getDb();
+      const result = await require("../db").updateSettings(req.body);
+      res.json(result);
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });

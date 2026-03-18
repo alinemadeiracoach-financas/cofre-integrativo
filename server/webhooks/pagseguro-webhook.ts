@@ -41,11 +41,50 @@ export async function handlePagSeguroWebhook(req: Request, res: Response) {
     // Map PagSeguro status to our internal status
     const status = mapPagSeguroStatus(notification.status);
 
+    // Get purchase details
+    const purchase = await db.getPurchaseById(purchaseId);
+    if (!purchase) {
+      console.error("Purchase not found:", purchaseId);
+      return res.status(400).json({ error: "Purchase not found" });
+    }
+
     // Update purchase status in database
     await db.updatePurchase(purchaseId, {
       status,
       transactionId: notification.transactionId,
     });
+
+    // Create notification for admin and user based on status
+    if (status === "completed") {
+      // Notify admin about new sale
+      const ebook = await db.getEbookById(purchase.ebookId);
+      const user = await db.getUserById(purchase.userId);
+      
+      // Admin notification
+      await db.createNotification({
+        userId: 1, // Admin user ID (adjust as needed)
+        type: "sale",
+        title: "Nova Venda",
+        message: `${user?.name || "Usuário"} comprou "${ebook?.title || "E-book"}"`
+      });
+
+      // User notification
+      await db.createNotification({
+        userId: purchase.userId,
+        type: "payment",
+        title: "Pagamento Confirmado",
+        message: `Sua compra de "${ebook?.title || "E-book"}" foi confirmada com sucesso!`
+      });
+    } else if (status === "failed") {
+      // Notify user about failed payment
+      const ebook = await db.getEbookById(purchase.ebookId);
+      await db.createNotification({
+        userId: purchase.userId,
+        type: "payment",
+        title: "Pagamento Falhou",
+        message: `O pagamento para "${ebook?.title || "E-book"}" não foi processado. Tente novamente.`
+      });
+    }
 
     console.log(`[PagSeguro] Updated purchase ${purchaseId} to status: ${status}`);
 
