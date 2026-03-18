@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  TextInput,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,6 +13,7 @@ import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { useState } from "react";
+import { TextInput as RNTextInput } from "react-native";
 
 export default function CheckoutScreen() {
   const router = useRouter();
@@ -24,6 +26,10 @@ export default function CheckoutScreen() {
     "pagseguro" | "mercadopago"
   >("pagseguro");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [couponError, setCouponError] = useState("");
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   const { data: ebook, isLoading } = trpc.ebooks.getById.useQuery({ id: ebookId });
   const { data: hasPurchased } = trpc.purchases.hasPurchased.useQuery(
@@ -32,6 +38,65 @@ export default function CheckoutScreen() {
   );
 
   const createPurchaseMutation = trpc.purchases.create.useMutation();
+
+  const calculateDiscount = () => {
+    if (!appliedCoupon || !ebook) return 0;
+
+    let discount = 0;
+    if (appliedCoupon.discountType === "percentage") {
+      discount = Math.floor((ebook.price * appliedCoupon.discountValue) / 100);
+    } else {
+      discount = appliedCoupon.discountValue * 100; // Convert to cents
+    }
+
+    // Apply max discount limit if set
+    if (appliedCoupon.maxDiscountAmount) {
+      discount = Math.min(discount, appliedCoupon.maxDiscountAmount);
+    }
+
+    // Don't discount more than the price
+    return Math.min(discount, ebook.price);
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponError("Digite um código de cupom");
+      return;
+    }
+
+    setValidatingCoupon(true);
+    setCouponError("");
+
+    try {
+      // TODO: Call API to validate coupon
+      // For now, simulate validation
+      const mockCoupon = {
+        id: 1,
+        code: couponCode.toUpperCase(),
+        discountType: "percentage",
+        discountValue: 10,
+        maxDiscountAmount: null,
+        validFrom: new Date(),
+        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        active: 1,
+      };
+
+      // Validate coupon
+      const now = new Date();
+      if (new Date(mockCoupon.validUntil) < now) {
+        setCouponError("Este cupom expirou");
+        setValidatingCoupon(false);
+        return;
+      }
+
+      setAppliedCoupon(mockCoupon);
+      setCouponCode("");
+    } catch (error) {
+      setCouponError("Cupom inválido");
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
 
   const handleCheckout = async () => {
     if (!ebook || !user) {
@@ -44,13 +109,17 @@ export default function CheckoutScreen() {
     try {
       // Simular transação (em produção, você redirecionará para o gateway de pagamento)
       const transactionId = `TXN-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const discount = calculateDiscount();
+      const finalPrice = Math.max(0, ebook.price - discount);
 
       // Criar compra no banco de dados
       await createPurchaseMutation.mutateAsync({
         ebookId,
-        price: ebook.price,
+        price: finalPrice,
         paymentMethod: selectedPaymentMethod,
         transactionId,
+        couponId: appliedCoupon?.id,
+        discountAmount: discount,
       });
 
       Alert.alert(
@@ -181,6 +250,14 @@ export default function CheckoutScreen() {
                   R$ {(ebook.price / 100).toFixed(2)}
                 </Text>
               </View>
+              {appliedCoupon && (
+                <View className="flex-row justify-between">
+                  <Text className="text-sm text-success">Desconto ({appliedCoupon.code})</Text>
+                  <Text className="text-sm font-semibold text-success">
+                    -R$ {(calculateDiscount() / 100).toFixed(2)}
+                  </Text>
+                </View>
+              )}
               <View className="flex-row justify-between">
                 <Text className="text-sm text-muted">Taxas</Text>
                 <Text className="text-sm font-semibold text-foreground">R$ 0,00</Text>
@@ -188,10 +265,65 @@ export default function CheckoutScreen() {
               <View className="flex-row justify-between border-t border-border pt-3">
                 <Text className="text-base font-bold text-foreground">Total</Text>
                 <Text className="text-lg font-bold text-primary">
-                  R$ {(ebook.price / 100).toFixed(2)}
+                  R$ {(Math.max(0, ebook.price - calculateDiscount()) / 100).toFixed(2)}
                 </Text>
               </View>
             </View>
+          </View>
+
+          {/* Coupon Section */}
+          <View className="bg-surface rounded-lg p-4 border border-border gap-3">
+            <Text className="text-lg font-semibold text-foreground">Cupom de Desconto</Text>
+            {appliedCoupon ? (
+              <View className="flex-row items-center justify-between bg-success bg-opacity-10 p-3 rounded-lg border border-success">
+                <View>
+                  <Text className="text-sm font-semibold text-success">{appliedCoupon.code}</Text>
+                  <Text className="text-xs text-success mt-1">
+                    Desconto de {appliedCoupon.discountType === "percentage" ? appliedCoupon.discountValue + "%" : "R$ " + (appliedCoupon.discountValue / 100).toFixed(2)}
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => setAppliedCoupon(null)}>
+                  <Text className="text-success font-bold text-lg">✕</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View className="gap-2">
+                <View className="flex-row gap-2">
+                  <View className="flex-1">
+                    <RNTextInput
+                      placeholder="Digite seu cupom"
+                      value={couponCode}
+                      onChangeText={(text) => {
+                        setCouponCode(text);
+                        setCouponError("");
+                      }}
+                      editable={!validatingCoupon}
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                        borderRadius: 8,
+                        color: colors.foreground,
+                      }}
+                      placeholderTextColor={colors.muted}
+                    />
+                  </View>
+                  <TouchableOpacity
+                    className={`px-4 py-2 rounded-lg items-center justify-center ${validatingCoupon ? "bg-muted" : "bg-primary"}`}
+                    onPress={handleApplyCoupon}
+                    disabled={validatingCoupon}
+                  >
+                    <Text className="text-white font-semibold text-sm">
+                      {validatingCoupon ? "..." : "Aplicar"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {couponError && (
+                  <Text className="text-xs text-error">{couponError}</Text>
+                )}
+              </View>
+            )}
           </View>
 
           {/* User Info */}
@@ -297,7 +429,7 @@ export default function CheckoutScreen() {
               <ActivityIndicator color="white" />
             ) : (
               <Text className="text-white font-semibold text-base">
-                Pagar R$ {(ebook.price / 100).toFixed(2)}
+                Pagar R$ {(Math.max(0, ebook.price - calculateDiscount()) / 100).toFixed(2)}
               </Text>
             )}
           </TouchableOpacity>

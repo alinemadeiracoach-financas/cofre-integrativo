@@ -194,3 +194,6 @@
 - [x] Gerar builds finais (APK e IPA)
 - [x] Autenticação de dois fatores (2FA) com TOTP
 - [x] Sistema de cupões/promoções com relatórios
+- [x] Integração de cupões no checkout
+- [x] Verificação TOTP no login
+- [x] Dashboard de análise de cupões
