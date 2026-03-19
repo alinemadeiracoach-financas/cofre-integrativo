@@ -22,7 +22,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: '/sales', label: 'Vendas', icon: '💰' },
     { path: '/activities', label: 'Atividades', icon: '📝' },
     { path: '/coupons', label: 'Cupons', icon: '🎟️' },
-    { path: '/coupon-analytics', label: 'Analise', icon: '📊' },
+    { path: '/coupon-analytics', label: 'Análise', icon: '📊' },
+    { path: '/coupon-history', label: 'Histórico', icon: '📜' },
+    { path: '/automatic-coupons', label: 'Automáticos', icon: '⚡' },
     { path: '/2fa', label: '2FA', icon: '🔐' },
     { path: '/settings', label: 'Configurações', icon: '⚙️' },
   ]

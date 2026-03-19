@@ -197,3 +197,6 @@
 - [x] Integração de cupões no checkout
 - [x] Verificação TOTP no login
 - [x] Dashboard de análise de cupões
+- [x] Webhook de validação de cupóm
+- [x] Página de histórico de transações com cupões
+- [x] Sistema de cupões automáticos para clientes

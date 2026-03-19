@@ -9,6 +9,8 @@ import ActivitiesPage from './pages/Activities'
 import TwoFactorAuthPage from './pages/TwoFactorAuth'
 import CouponsPage from './pages/Coupons'
 import CouponAnalyticsPage from './pages/CouponAnalytics'
+import CouponHistoryPage from './pages/CouponHistory'
+import AutomaticCouponsPage from './pages/AutomaticCoupons'
 import SettingsPage from './pages/Settings'
 import LoginPage from './pages/Login'
 import { useAuth } from './hooks/useAuth'
@@ -48,6 +50,8 @@ export default function App() {
                     <Route path="/activities" element={<ActivitiesPage />} />
                     <Route path="/coupons" element={<CouponsPage />} />
                     <Route path="/coupon-analytics" element={<CouponAnalyticsPage />} />
+                    <Route path="/coupon-history" element={<CouponHistoryPage />} />
+                    <Route path="/automatic-coupons" element={<AutomaticCouponsPage />} />
                     <Route path="/2fa" element={<TwoFactorAuthPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
                   </Routes>

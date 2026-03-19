@@ -382,3 +382,187 @@ startServer().catch(console.error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
+
+  // Coupon validation and usage tracking
+  app.post("/api/coupons/validate", async (req, res) => {
+    try {
+      const { code, ebookId, userId } = req.body;
+
+      if (!code || !ebookId || !userId) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const db = await require("../db").getDb();
+      
+      // Find coupon by code
+      const coupons = await db.query(
+        "SELECT * FROM coupons WHERE code = ? AND active = 1",
+        [code.toUpperCase()]
+      );
+
+      if (!coupons || coupons.length === 0) {
+        return res.status(404).json({ error: "Cupom não encontrado" });
+      }
+
+      const coupon = coupons[0];
+
+      // Check if coupon is still valid
+      const now = new Date();
+      if (new Date(coupon.validUntil) < now) {
+        return res.status(400).json({ error: "Cupom expirado" });
+      }
+
+      if (new Date(coupon.validFrom) > now) {
+        return res.status(400).json({ error: "Cupom ainda não está válido" });
+      }
+
+      // Check max uses
+      if (coupon.maxUses) {
+        const usageCount = await db.query(
+          "SELECT COUNT(*) as count FROM couponUsage WHERE couponId = ?",
+          [coupon.id]
+        );
+        
+        if (usageCount[0].count >= coupon.maxUses) {
+          return res.status(400).json({ error: "Cupom atingiu o limite de usos" });
+        }
+      }
+
+      // Get ebook price to validate minimum purchase
+      const ebooks = await db.query(
+        "SELECT price FROM ebooks WHERE id = ?",
+        [ebookId]
+      );
+
+      if (!ebooks || ebooks.length === 0) {
+        return res.status(404).json({ error: "E-book não encontrado" });
+      }
+
+      const ebookPrice = ebooks[0].price;
+
+      if (coupon.minPurchaseAmount && ebookPrice < coupon.minPurchaseAmount) {
+        return res.status(400).json({
+          error: `Compra mínima de R$ ${(coupon.minPurchaseAmount / 100).toFixed(2)} necessária`,
+        });
+      }
+
+      // Calculate discount
+      let discount = 0;
+      if (coupon.discountType === "percentage") {
+        discount = Math.floor((ebookPrice * coupon.discountValue) / 100);
+      } else {
+        discount = coupon.discountValue * 100;
+      }
+
+      if (coupon.maxDiscountAmount) {
+        discount = Math.min(discount, coupon.maxDiscountAmount);
+      }
+
+      discount = Math.min(discount, ebookPrice);
+
+      // Record coupon usage
+      await db.query(
+        "INSERT INTO couponUsage (couponId, userId, ebookId, discountAmount, usedAt) VALUES (?, ?, ?, ?, NOW())",
+        [coupon.id, userId, ebookId, discount]
+      );
+
+      res.json({
+        success: true,
+        coupon: {
+          id: coupon.id,
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+          discount,
+          finalPrice: Math.max(0, ebookPrice - discount),
+        },
+      });
+    } catch (error) {
+      console.error("Error validating coupon:", error);
+      res.status(500).json({ error: "Erro ao validar cupom" });
+    }
+  });
+
+  // Get coupon usage history
+  app.get("/api/admin/coupon-history", async (req, res) => {
+    try {
+      const { couponId, startDate, endDate, page = 1, limit = 20 } = req.query;
+      const db = await require("../db").getDb();
+
+      let query = `
+        SELECT 
+          cu.id,
+          cu.couponId,
+          c.code,
+          cu.userId,
+          u.name as userName,
+          u.email,
+          cu.ebookId,
+          e.title as ebookTitle,
+          cu.discountAmount,
+          cu.usedAt
+        FROM couponUsage cu
+        JOIN coupons c ON cu.couponId = c.id
+        JOIN users u ON cu.userId = u.id
+        JOIN ebooks e ON cu.ebookId = e.id
+        WHERE 1=1
+      `;
+
+      const params = [];
+
+      if (couponId) {
+        query += " AND cu.couponId = ?";
+        params.push(couponId);
+      }
+
+      if (startDate) {
+        query += " AND cu.usedAt >= ?";
+        params.push(startDate);
+      }
+
+      if (endDate) {
+        query += " AND cu.usedAt <= ?";
+        params.push(endDate);
+      }
+
+      query += " ORDER BY cu.usedAt DESC LIMIT ? OFFSET ?";
+      params.push(parseInt(limit as string), (parseInt(page as string) - 1) * parseInt(limit as string));
+
+      const history = await db.query(query, params);
+
+      // Get total count
+      let countQuery = "SELECT COUNT(*) as total FROM couponUsage cu WHERE 1=1";
+      const countParams = [];
+
+      if (couponId) {
+        countQuery += " AND cu.couponId = ?";
+        countParams.push(couponId);
+      }
+
+      if (startDate) {
+        countQuery += " AND cu.usedAt >= ?";
+        countParams.push(startDate);
+      }
+
+      if (endDate) {
+        countQuery += " AND cu.usedAt <= ?";
+        countParams.push(endDate);
+      }
+
+      const countResult = await db.query(countQuery, countParams);
+      const total = countResult[0].total;
+
+      res.json({
+        data: history,
+        pagination: {
+          page: parseInt(page as string),
+          limit: parseInt(limit as string),
+          total,
+          pages: Math.ceil(total / parseInt(limit as string)),
+        },
+      });
+    } catch (error) {
+      console.error("Error fetching coupon history:", error);
+      res.status(500).json({ error: "Erro ao buscar histórico" });
+    }
+  });
