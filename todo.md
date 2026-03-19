@@ -200,3 +200,7 @@
 - [x] Webhook de validação de cupóm
 - [x] Página de histórico de transações com cupões
 - [x] Sistema de cupões automáticos para clientes
+- [x] Suporte multilíngue (Português, Inglês, Espanhol)
+- [x] Tradução do app mobile
+- [x] Tradução do painel administrativo
+- [x] Seletor de idioma com persistência
