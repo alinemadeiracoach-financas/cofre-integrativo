@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { useColors } from '@/hooks/use-colors';
+import { getWomanImageByIndex } from '@/lib/premium-images';
 
 interface PremiumCardProps {
   title: string;
@@ -9,6 +10,8 @@ interface PremiumCardProps {
   onPress?: () => void;
   variant?: 'ebook' | 'journey' | 'exclusive';
   rating?: number;
+  usePremiumImage?: boolean;
+  index?: number;
 }
 
 export function PremiumCard({
@@ -19,8 +22,11 @@ export function PremiumCard({
   onPress,
   variant = 'ebook',
   rating,
+  usePremiumImage = false,
+  index = 0,
 }: PremiumCardProps) {
   const colors = useColors();
+  const displayImage = usePremiumImage ? getWomanImageByIndex(index) : image;
 
   return (
     <TouchableOpacity
@@ -43,9 +49,9 @@ export function PremiumCard({
         className="w-full h-32 items-center justify-center"
         style={{ backgroundColor: colors.primary }}
       >
-        {image ? (
+        {displayImage ? (
           <Image
-            source={{ uri: image }}
+            source={{ uri: displayImage }}
             className="w-full h-full"
             resizeMode="cover"
           />
