@@ -225,3 +225,14 @@
 - [x] Implementar telas de detalhes
 - [x] Adicionar transicoes suaves
 - [x] Testar fluxo completo
+
+## Fase 17: Integracao API, Leitor e Publicacao
+- [x] Conectar API real para e-books
+- [x] Conectar API para jornadas
+- [x] Conectar API para progresso do usuario
+- [x] Implementar leitor de PDF/EPUB
+- [x] Adicionar anotacoes e marcadores
+- [x] Modo noturno no leitor
+- [x] Gerar APK para Android
+- [x] Gerar IPA para iOS
+- [x] Criar guia de publicacao nas lojas
