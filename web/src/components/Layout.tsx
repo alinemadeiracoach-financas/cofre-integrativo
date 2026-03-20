@@ -25,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { path: '/coupon-analytics', label: 'Análise', icon: '📊' },
     { path: '/coupon-history', label: 'Histórico', icon: '📜' },
     { path: '/automatic-coupons', label: 'Automáticos', icon: '⚡' },
+    { path: '/email-campaigns', label: 'Campanhas Email', icon: '📧' },
     { path: '/2fa', label: '2FA', icon: '🔐' },
     { path: '/settings', label: 'Configurações', icon: '⚙️' },
   ]
