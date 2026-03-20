@@ -1,0 +1,11 @@
+(node:50781) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+EAS project not configured.
+Must configure EAS project by running 'eas init' before this command can be run in non-interactive mode.
+    Error: build command failed.
+(node:50841) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+EAS project not configured.
+Must configure EAS project by running 'eas init' before this command can be run in non-interactive mode.
+    Error: build command failed.
