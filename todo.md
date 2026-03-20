@@ -204,3 +204,4 @@
 - [x] Tradução do app mobile
 - [x] Tradução do painel administrativo
 - [x] Seletor de idioma com persistência
+- [x] Integrar seletor de idioma na tela de Settings
