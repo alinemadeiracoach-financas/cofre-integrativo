@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { LanguageSelectorButton } from "@/components/language-selector-button";
+import { useTranslate } from "@/hooks/use-translation";
 import { useState } from "react";
 
 export default function StoreScreen() {
@@ -37,21 +39,28 @@ export default function StoreScreen() {
     book.author.toLowerCase().includes(searchQuery.toLowerCase())
   ) || [];
 
+  const { t } = useTranslate();
+
   return (
     <ScreenContainer className="p-4">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View className="gap-4">
-          {/* Header */}
-          <View className="gap-2">
-            <Text className="text-3xl font-bold text-foreground">Loja</Text>
-            <Text className="text-base text-muted">Descubra novos e-books</Text>
+          {/* Header with Language Selector */}
+          <View className="gap-3">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1">
+                <Text className="text-3xl font-bold text-foreground">{t('store.title', 'Loja')}</Text>
+                <Text className="text-base text-muted mt-1">{t('store.subtitle', 'Descubra novos e-books')}</Text>
+              </View>
+              <LanguageSelectorButton compact={true} />
+            </View>
           </View>
 
           {/* Search Bar */}
           <View className="gap-2">
             <View className="bg-surface rounded-lg border border-border px-4 py-3 flex-row items-center">
               <TextInput
-                placeholder="Buscar por título ou autor..."
+                placeholder={t('store.searchPlaceholder', 'Buscar por título ou autor...')}
                 placeholderTextColor={colors.muted}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -62,7 +71,7 @@ export default function StoreScreen() {
               className="bg-primary rounded-lg p-3 items-center"
               onPress={() => router.push("/search/advanced")}
             >
-              <Text className="text-background font-semibold">🔍 Busca Avançada</Text>
+              <Text className="text-background font-semibold">🔍 {t('store.advancedSearch', 'Busca Avançada')}</Text>
             </TouchableOpacity>
           </View>
 

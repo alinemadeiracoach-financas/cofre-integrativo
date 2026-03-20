@@ -205,3 +205,7 @@
 - [x] Tradução do painel administrativo
 - [x] Seletor de idioma com persistência
 - [x] Integrar seletor de idioma na tela de Settings
+- [x] Criar componente reutilizável de seletor de idioma compacto
+- [x] Integrar seletor na tela Home
+- [x] Integrar seletor na tela Ebooks
+- [x] Integrar seletor na tela Checkout

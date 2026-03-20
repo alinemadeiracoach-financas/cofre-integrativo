@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { LanguageSelectorButton } from "@/components/language-selector-button";
+import { useTranslate } from "@/hooks/use-translation";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -56,22 +58,29 @@ export default function HomeScreen() {
     );
   }
 
+  const { t } = useTranslate();
+
   return (
     <ScreenContainer className="p-4">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View className="gap-6">
-          {/* Header */}
-          <View className="gap-2">
-            <Text className="text-3xl font-bold text-foreground">
-              Olá, {user?.name || "Leitor"}
-            </Text>
-            <Text className="text-base text-muted">Sua biblioteca de e-books</Text>
+          {/* Header with Language Selector */}
+          <View className="gap-3">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1">
+                <Text className="text-3xl font-bold text-foreground">
+                  {t('home.greeting', `Olá, ${user?.name || 'Leitor'}`)}
+                </Text>
+                <Text className="text-base text-muted mt-1">{t('home.subtitle', 'Sua biblioteca de e-books')}</Text>
+              </View>
+              <LanguageSelectorButton compact={true} />
+            </View>
           </View>
 
           {/* Favorites Section */}
           {favoriteEbooks.length > 0 && (
             <View className="gap-3">
-              <Text className="text-xl font-semibold text-foreground">Favoritos</Text>
+              <Text className="text-xl font-semibold text-foreground">{t('home.favorites', 'Favoritos')}</Text>
               <FlatList
                 data={favoriteEbooks}
                 keyExtractor={(item) => item.id.toString()}

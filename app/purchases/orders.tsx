@@ -3,6 +3,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { LanguageSelectorButton } from "@/components/language-selector-button";
+import { useTranslate } from "@/hooks/use-translation";
 import { useState } from "react";
 import {
   View,
@@ -18,6 +20,7 @@ export default function OrdersScreen() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const colors = useColors();
+  const { t } = useTranslate();
   const [refreshing, setRefreshing] = useState(false);
 
   const { data: purchases, isLoading, refetch } = trpc.purchases.list.useQuery(
@@ -47,13 +50,13 @@ export default function OrdersScreen() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "completed":
-        return "✅ Pago";
+        return t('purchases.paid', '✅ Pago');
       case "pending":
-        return "⏳ Pendente";
+        return t('purchases.pending', '⏳ Pendente');
       case "failed":
-        return "❌ Falhou";
+        return t('purchases.failed', '❌ Falhou');
       default:
-        return "❓ Desconhecido";
+        return t('purchases.unknown', '❓ Desconhecido');
     }
   };
 
@@ -71,13 +74,13 @@ export default function OrdersScreen() {
     return (
       <ScreenContainer className="flex items-center justify-center p-6">
         <Text className="text-foreground text-center mb-4">
-          Faça login para visualizar seus pedidos
+          {t('purchases.loginRequired', 'Faça login para visualizar seus pedidos')}
         </Text>
         <TouchableOpacity
           className="bg-primary px-6 py-3 rounded-lg"
           onPress={() => router.push("/auth/login")}
         >
-          <Text className="text-white font-semibold">Fazer Login</Text>
+          <Text className="text-white font-semibold">{t('auth.login', 'Fazer Login')}</Text>
         </TouchableOpacity>
       </ScreenContainer>
     );
@@ -90,12 +93,13 @@ export default function OrdersScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View className="gap-4">
-          {/* Header */}
+          {/* Header with Language Selector */}
           <View className="flex-row items-center gap-3 mb-2">
             <TouchableOpacity onPress={() => router.back()}>
               <Text className="text-2xl">←</Text>
             </TouchableOpacity>
-            <Text className="text-2xl font-bold text-foreground flex-1">Meus Pedidos</Text>
+            <Text className="text-2xl font-bold text-foreground flex-1">{t('purchases.myOrders', 'Meus Pedidos')}</Text>
+            <LanguageSelectorButton compact={true} />
           </View>
 
           {/* Orders List */}
