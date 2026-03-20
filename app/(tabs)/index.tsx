@@ -1,4 +1,3 @@
-import { ScrollView, Text, View, TouchableOpacity, FlatList, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
@@ -6,11 +5,22 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { LanguageSelectorButton } from "@/components/language-selector-button";
 import { useTranslate } from "@/hooks/use-translation";
+import { PremiumFadeIn, VaultOpenAnimation } from "@/components/premium-animations";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  FlatList,
+} from "react-native";
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const colors = useColors();
+  const { t } = useTranslate();
+
   const { data: myEbooks, isLoading: ebooksLoading } = trpc.ebooks.myEbooks.useQuery(
     undefined,
     { enabled: isAuthenticated }
@@ -31,7 +41,7 @@ export default function HomeScreen() {
 
   if (authLoading) {
     return (
-      <ScreenContainer className="flex items-center justify-center">
+      <ScreenContainer className="flex items-center justify-center bg-background">
         <ActivityIndicator size="large" color={colors.primary} />
       </ScreenContainer>
     );
@@ -39,48 +49,78 @@ export default function HomeScreen() {
 
   if (!isAuthenticated) {
     return (
-      <ScreenContainer className="flex items-center justify-center p-6">
-        <View className="gap-6 items-center">
-          <Text className="text-3xl font-bold text-foreground text-center">
-            Bem-vindo ao E-book Reader
+      <ScreenContainer className="flex items-center justify-center p-6 bg-background">
+        <VaultOpenAnimation>
+          <View className="gap-8 items-center">
+          {/* Premium Icon */}
+          <View className="w-24 h-24 rounded-full border-2 border-primary items-center justify-center bg-surface">
+            <Text className="text-6xl">🔐</Text>
+          </View>
+          
+          {/* Title - Serifada elegante */}
+          <Text className="text-5xl font-bold text-foreground text-center leading-tight">
+            Cofre Integrativo
           </Text>
-          <Text className="text-base text-muted text-center">
-            Faça login para acessar sua biblioteca de e-books
+          
+          {/* Subtitle */}
+          <Text className="text-base text-muted text-center leading-relaxed max-w-xs font-light">
+            {t('home.welcomeSubtitle', 'Sua biblioteca de transformação financeira, emocional e comportamental')}
           </Text>
-            <TouchableOpacity
-              className="bg-primary px-8 py-3 rounded-full"
-              onPress={() => router.push("/(tabs)/store")}
+          
+          {/* CTA Button - Premium style */}
+          <TouchableOpacity
+            className="bg-primary px-12 py-4 rounded-full mt-6"
+            onPress={() => router.push("/(tabs)/store")}
+            style={{
+              shadowColor: '#C6A756',
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.25,
+              shadowRadius: 12,
+              elevation: 8,
+            }}
           >
-            <Text className="text-white font-semibold text-center">Entrar</Text>
+            <Text className="text-background font-semibold text-center text-lg tracking-wide">
+              {t('auth.login', 'ACESSAR')}
+            </Text>
           </TouchableOpacity>
-        </View>
+          </View>
+        </VaultOpenAnimation>
       </ScreenContainer>
     );
   }
 
-  const { t } = useTranslate();
-
   return (
-    <ScreenContainer className="p-4">
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="gap-6">
-          {/* Header with Language Selector */}
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1">
-                <Text className="text-3xl font-bold text-foreground">
-                  {t('home.greeting', `Olá, ${user?.name || 'Leitor'}`)}
-                </Text>
-                <Text className="text-base text-muted mt-1">{t('home.subtitle', 'Sua biblioteca de e-books')}</Text>
-              </View>
-              <LanguageSelectorButton compact={true} />
+    <ScreenContainer className="p-0 bg-background">
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="bg-background">
+        {/* Premium Header Background */}
+        <View className="bg-surface pt-8 pb-8 px-6 border-b border-border">
+          <View className="flex-row items-center justify-between mb-4">
+            <View className="flex-1">
+              <Text className="text-4xl font-bold text-foreground leading-tight">
+                {t('home.greeting', `Bem-vinda, ${user?.name?.split(' ')[0] || 'Leitora'}`)}
+              </Text>
+              <Text className="text-sm text-muted mt-2 font-light">
+                {t('home.subtitle', 'Seu espaço de transformação')}
+              </Text>
             </View>
+            <LanguageSelectorButton compact={true} />
           </View>
+        </View>
 
+        {/* Main Content */}
+        <View className="px-6 py-8 gap-8">
           {/* Favorites Section */}
           {favoriteEbooks.length > 0 && (
-            <View className="gap-3">
-              <Text className="text-xl font-semibold text-foreground">{t('home.favorites', 'Favoritos')}</Text>
+            <View className="gap-4">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-2xl font-bold text-foreground">
+                  {t('home.favorites', 'Favoritos')}
+                </Text>
+                <Text className="text-xs text-muted font-light tracking-widest">
+                  {favoriteEbooks.length} {t('home.books', 'LIVROS')}
+                </Text>
+              </View>
+              
               <FlatList
                 data={favoriteEbooks}
                 keyExtractor={(item) => item.id.toString()}
@@ -89,67 +129,90 @@ export default function HomeScreen() {
                 showsHorizontalScrollIndicator={false}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    className="bg-surface rounded-lg p-3 mr-3 border border-border w-32"
+                    className="bg-surface rounded-lg p-4 mr-4 border border-border w-40"
                     onPress={() => router.push(`/ebook-details/${item.id}`)}
+                    style={{
+                      shadowColor: '#0B0B0B',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 4,
+                      elevation: 2,
+                    }}
                   >
-                    <View className="w-full h-20 bg-primary rounded-lg items-center justify-center mb-2">
-                      <Text className="text-3xl">📖</Text>
+                    <View className="w-full h-24 bg-primary rounded-lg items-center justify-center mb-3">
+                      <Text className="text-4xl">📖</Text>
                     </View>
-                    <Text className="text-sm font-semibold text-foreground truncate">{item.title}</Text>
-                    <Text className="text-xs text-muted truncate">{item.author}</Text>
+                    <Text className="text-sm font-semibold text-foreground truncate">
+                      {item.title}
+                    </Text>
+                    <Text className="text-xs text-muted truncate font-light mt-1">
+                      {item.author}
+                    </Text>
                   </TouchableOpacity>
                 )}
               />
             </View>
           )}
 
-          {/* My E-books Section */}
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xl font-semibold text-foreground">Meus E-books</Text>
-              <TouchableOpacity onPress={() => router.push("/(tabs)/store")}>
-                <Text className="text-primary font-semibold">Ver Loja</Text>
-              </TouchableOpacity>
-            </View>
-
-            {ebooksLoading ? (
-              <ActivityIndicator size="large" color={colors.primary} />
-            ) : myEbooks && myEbooks.length > 0 ? (
+          {/* My Library Section */}
+          {myEbooks && myEbooks.length > 0 && (
+            <View className="gap-4">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-2xl font-bold text-foreground">
+                  {t('home.myLibrary', 'Minha Biblioteca')}
+                </Text>
+                <TouchableOpacity onPress={() => router.push("/(tabs)/store")}>
+                  <Text className="text-xs text-primary font-semibold tracking-widest">
+                    {t('home.viewAll', 'VER TUDO')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              
               <FlatList
-                data={myEbooks}
+                data={myEbooks.slice(0, 4)}
                 keyExtractor={(item) => item.id.toString()}
                 scrollEnabled={false}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    className="bg-surface rounded-lg p-4 mb-3 border border-border"
-                    onPress={() => router.push(`/reader/${item.id}`)}
+                    className="bg-surface rounded-lg p-4 mb-3 border border-border flex-row"
+                    onPress={() => router.push(`/ebook-details/${item.id}`)}
                   >
-                    <Text className="text-lg font-semibold text-foreground">{item.title}</Text>
-                    <Text className="text-sm text-muted mt-1">{item.author}</Text>
-                    <View className="mt-3 h-1 bg-border rounded-full overflow-hidden">
-                      <View
-                        className="h-full bg-primary"
-                        style={{ width: "45%" }}
-                      />
+                    <View className="w-16 h-20 bg-primary rounded-lg items-center justify-center mr-4">
+                      <Text className="text-2xl">📚</Text>
                     </View>
-                    <Text className="text-xs text-muted mt-2">45% lido</Text>
+                    <View className="flex-1 justify-center">
+                      <Text className="text-sm font-semibold text-foreground">
+                        {item.title}
+                      </Text>
+                      <Text className="text-xs text-muted font-light mt-1">
+                        {item.author}
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                 )}
               />
-            ) : (
-              <View className="bg-surface rounded-lg p-6 items-center gap-3 border border-border">
-                <Text className="text-base text-muted text-center">
-                  Você ainda não tem e-books. Visite a loja para começar!
+            </View>
+          )}
+
+          {/* CTA Section */}
+          {myEbooks && myEbooks.length === 0 && (
+            <View className="bg-surface rounded-lg p-8 border border-border items-center gap-4">
+              <Text className="text-2xl font-bold text-foreground text-center">
+                {t('home.emptyLibrary', 'Sua biblioteca está vazia')}
+              </Text>
+              <Text className="text-sm text-muted text-center font-light">
+                {t('home.exploreBooks', 'Explore nossa coleção de e-books de finanças integrativas')}
+              </Text>
+              <TouchableOpacity
+                className="bg-primary px-8 py-3 rounded-full mt-2"
+                onPress={() => router.push("/(tabs)/store")}
+              >
+                <Text className="text-background font-semibold text-center">
+                  {t('home.exploreCTA', 'Explorar Loja')}
                 </Text>
-                <TouchableOpacity
-                  className="bg-primary px-6 py-2 rounded-full"
-                  onPress={() => router.push("/(tabs)/store")}
-                >
-                  <Text className="text-white font-semibold">Ir para Loja</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </ScrollView>
     </ScreenContainer>
