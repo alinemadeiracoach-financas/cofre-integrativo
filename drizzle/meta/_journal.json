@@ -43,6 +43,13 @@
       "when": 1773835442137,
       "tag": "0005_cold_mesmero",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1774036829122,
+      "tag": "0006_perfect_shocker",
+      "breakpoints": true
     }
   ]
 }

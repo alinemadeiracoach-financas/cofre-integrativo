@@ -280,3 +280,68 @@ export const couponUsage = mysqlTable("couponUsage", {
 });
 export type CouponUsage = typeof couponUsage.$inferSelect;
 export type InsertCouponUsage = typeof couponUsage.$inferInsert;
+
+/**
+ * Journeys table - stores learning journeys/paths
+ */
+export const journeys = mysqlTable("journeys", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  slug: varchar("slug", { length: 100 }).notNull().unique(),
+  coverImageUrl: text("coverImageUrl"),
+  order: int("order").default(0).notNull(),
+  published: int("published").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type Journey = typeof journeys.$inferSelect;
+export type InsertJourney = typeof journeys.$inferInsert;
+
+/**
+ * Journey E-books table - associates e-books with journeys
+ */
+export const journeyEbooks = mysqlTable("journeyEbooks", {
+  id: int("id").autoincrement().primaryKey(),
+  journeyId: int("journeyId").notNull(),
+  ebookId: int("ebookId").notNull(),
+  order: int("order").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type JourneyEbook = typeof journeyEbooks.$inferSelect;
+export type InsertJourneyEbook = typeof journeyEbooks.$inferInsert;
+
+/**
+ * Subscription Plans table - stores subscription tiers
+ */
+export const subscriptionPlans = mysqlTable("subscriptionPlans", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  type: mysqlEnum("type", ["monthly", "lifetime"]).notNull(),
+  price: int("price").notNull(), // in cents (e.g., 2990 = R$ 29.90)
+  billingCycle: varchar("billingCycle", { length: 20 }), // "monthly" or null for lifetime
+  features: text("features").notNull(), // JSON array of features
+  active: int("active").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type InsertSubscriptionPlan = typeof subscriptionPlans.$inferInsert;
+
+/**
+ * User Subscriptions table - tracks active subscriptions
+ */
+export const userSubscriptions = mysqlTable("userSubscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  planId: int("planId").notNull(),
+  status: mysqlEnum("status", ["active", "cancelled", "expired"]).default("active").notNull(),
+  startDate: timestamp("startDate").defaultNow().notNull(),
+  endDate: timestamp("endDate"),
+  autoRenew: int("autoRenew").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type InsertUserSubscription = typeof userSubscriptions.$inferInsert;

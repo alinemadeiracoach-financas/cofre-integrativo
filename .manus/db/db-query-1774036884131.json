@@ -1,0 +1,9 @@
+{
+  "query": "-- Associar e-books às jornadas\n-- Jornada 1: Organização Financeira (e-books 1 e 3)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(1, 1, 1),  -- Finanças Básicas\n(1, 3, 2);  -- 03 Erros Financeiros\n\n-- Jornada 2: Dívidas Zero (e-book 2)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(2, 2, 1);  -- Organize as finanças sem cortar a Manicure\n\n-- Jornada 3: Expansão (e-books 4 e 5)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(3, 4, 1),  -- Explorando a Rotina\n(3, 5, 2);  -- Curando a Vida Financeira",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user TLpTdbvBtHy3tsA.root --database S8FbbSDsSTynDvoipqRNiX --execute -- Associar e-books às jornadas\n-- Jornada 1: Organização Financeira (e-books 1 e 3)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(1, 1, 1),  -- Finanças Básicas\n(1, 3, 2);  -- 03 Erros Financeiros\n\n-- Jornada 2: Dívidas Zero (e-book 2)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(2, 2, 1);  -- Organize as finanças sem cortar a Manicure\n\n-- Jornada 3: Expansão (e-books 4 e 5)\nINSERT INTO journeyEbooks (journeyId, ebookId, `order`) VALUES\n(3, 4, 1),  -- Explorando a Rotina\n(3, 5, 2);  -- Curando a Vida Financeira",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 217
+}
