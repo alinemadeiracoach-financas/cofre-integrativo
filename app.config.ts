@@ -32,6 +32,7 @@ const env = {
   appSlug: "ebook-reader-app-native",
   // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
   // Leave empty to use the default icon from assets/images/icon.png
+  // Premium vault icon with gold and black theme
   logoUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663375249839/S8FbbSDsSTynDvoipqRNiX/icon-5RFdsUwvu4GWHf8kiCPDcs.webp",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
